@@ -33,14 +33,14 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 
 ## 4. Should I Upgrade?
 **Verdict**: UPGRADE WITH CONFIG CHECK — High-ROI throughput/stability gains, but review breaking flag/API removals first
+- **Before You Upgrade**: Keep the multimodal processor cache across a keep pause -> Action: Included in weekly merge #70421 (2026-11-28). ([#70421](https://github.com/vllm-project/vllm/pull/70421))
+- **Before You Upgrade**: Gate EPLB rearrangement on per-layer rank load imbalance -> Action: Included in weekly merge #70343 (2026-11-29). ([#70343](https://github.com/vllm-project/vllm/pull/70343))
 - **Before You Upgrade**: Return 400 for non-iterable message tool_calls -> Action: Included in weekly merge #70293 (2026-11-27). ([#70293](https://github.com/vllm-project/vllm/pull/70293))
 - **Before You Upgrade**: Use inline PTX in cute_utils.mbarrier -> Action: Included in weekly merge #70277 (2026-11-27). ([#70277](https://github.com/vllm-project/vllm/pull/70277))
 - **Before You Upgrade**: Read the conv cache in short_conv prefill tiles that end in padding -> Action: Included in weekly merge #70246 (2026-11-27). ([#70246](https://github.com/vllm-project/vllm/pull/70246))
 - **Before You Upgrade**: Use Triton for Gemma 4 batch invariance -> Action: Included in weekly merge #70234 (2026-11-27). ([#70234](https://github.com/vllm-project/vllm/pull/70234))
 - **Before You Upgrade**: Enable Inkling 2 expert GEMMs on Rubin (SM107) -> Action: Included in weekly merge #70185 (2026-11-28). ([#70185](https://github.com/vllm-project/vllm/pull/70185))
 - **Before You Upgrade**: Pass is_ultraquant_run in automatic attention backend selection -> Action: Included in weekly merge #70169 (2026-11-26). ([#70169](https://github.com/vllm-project/vllm/pull/70169))
-- **Before You Upgrade**: Preserve per-video processor kwargs during encoder fan-out -> Action: Included in weekly merge #70167 (2026-11-27). ([#70167](https://github.com/vllm-project/vllm/pull/70167))
-- **Before You Upgrade**: Clear AsyncMultiModalItemTracker callbacks in resolve_items to break reference cycle -> Action: Included in weekly merge #70166 (2026-11-27). ([#70166](https://github.com/vllm-project/vllm/pull/70166))
 - **Security**: Restrict inline request templates in Cohere serving (@jperezdealgaba, #69969). ([#69969](https://github.com/vllm-project/vllm/pull/69969))
 - **Security**: Bound Jina ranking prompt preprocessing (@jperezdealgaba, #69967). ([#69967](https://github.com/vllm-project/vllm/pull/69967))
 
@@ -63,12 +63,12 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **Technical change**: Remove DBRX (@hmellor, #70133).
 - **Technical change**: Remove TeleFLM (@vyomakesh0728, #69929).
 - **Operational impact**: Operational reliability and lower maintenance toil
-### 4. Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU) ([#70305](https://github.com/vllm-project/vllm/pull/70305), [#70169](https://github.com/vllm-project/vllm/pull/70169), [#70155](https://github.com/vllm-project/vllm/pull/70155), [#70134](https://github.com/vllm-project/vllm/pull/70134))
+### 4. Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU) ([#70343](https://github.com/vllm-project/vllm/pull/70343), [#70305](https://github.com/vllm-project/vllm/pull/70305), [#70258](https://github.com/vllm-project/vllm/pull/70258), [#70169](https://github.com/vllm-project/vllm/pull/70169))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating multi-vendor accelerator scaling relied on older execution paths or manual tuning on AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU.
+- **Technical change**: Gate EPLB rearrangement on per-layer rank load imbalance (@shen-shanshan, #70343).
 - **Technical change**: Fix HY4 sequence parallel test on the ROCm decoder layer (@stefankoncarevic, #70305).
+- **Technical change**: Support dynamic EPLB with AITER MegaMoE (@shen-shanshan, #70258).
 - **Technical change**: Pass is_ultraquant_run in automatic attention backend selection (@SRKRZ23, #70169).
-- **Technical change**: Speed up the block-quant reference matmul in kernel tests (@stefankoncarevic, #70155).
-- **Technical change**: Use an fp32 lm_head for granite4_h in test_pp_tied_word_embeddings (@stefankoncarevic, #70134).
 - **Operational impact**: Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code
 ### 5. Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore ([#70289](https://github.com/vllm-project/vllm/pull/70289), [#70178](https://github.com/vllm-project/vllm/pull/70178), [#69864](https://github.com/vllm-project/vllm/pull/69864), [#70300](https://github.com/vllm-project/vllm/pull/70300))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating disaggregated serving relied on older execution paths or manual tuning on Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways.
@@ -86,26 +86,26 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **Operational impact**: Delivers 1.24x–1.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens
 
 ### Weekly / Patch Merge Pulse
+- `2026-11-29` [CI] Fix flaky DeepCLIP and Step3 position embedding cache test ([#70558](https://github.com/vllm-project/vllm/pull/70558)) by @gty111
+- `2026-11-28` [Bugfix][Core] Keep the multimodal processor cache across a keep pause ([#70421](https://github.com/vllm-project/vllm/pull/70421)) by @hivaze
 - `2026-11-28` [CI] Make the DGX Spark MoE Kernels step optional ([#70412](https://github.com/vllm-project/vllm/pull/70412)) by @mgoin
 - `2026-11-27` [Misc] Move Hugging Face references from `vllm-project` to `vllm` org ([#70374](https://github.com/vllm-project/vllm/pull/70374)) by @hmellor
 - `2026-11-28` [CI]  Size torch CPU threads in tests to the container CPU quota ([#70356](https://github.com/vllm-project/vllm/pull/70356)) by @stefankoncarevic
 - `2026-11-28` [CI] Skip the MoE entry cleanup after tests that skipped themselves ([#70355](https://github.com/vllm-project/vllm/pull/70355)) by @stefankoncarevic
 - `2026-11-28` [Perf][Qwen4Exp] Use FP8 Q for QSA attention with an FP8 KV cache ([#70349](https://github.com/vllm-project/vllm/pull/70349)) by @gau-nernst
 - `2026-11-27` [CI] Use SingleRankGroup instead of dist_init in single-GPU kernel tests ([#70348](https://github.com/vllm-project/vllm/pull/70348)) by @stefankoncarevic
-- `2026-11-28` [XPU][CI] Run Intel V1 test on 24+ GiB GPUs ([#70344](https://github.com/vllm-project/vllm/pull/70344)) by @zhenwei-intel
-- `2026-11-28` [Refactor][Weight Transfer] Expose transport hooks on sparse NCCL engines ([#70341](https://github.com/vllm-project/vllm/pull/70341)) by @Windfeng8
 
 ## 6. Where's the Proof?
 - **Perf** ([#70349](https://github.com/vllm-project/vllm/pull/70349)): Use FP8 Q for QSA attention with an FP8 KV cache.
 - **CI** ([#70348](https://github.com/vllm-project/vllm/pull/70348)): Use SingleRankGroup instead of dist_init in single-GPU kernel tests.
 - **Perf** ([#70329](https://github.com/vllm-project/vllm/pull/70329)): HC up-gate kernel restructure, early PDL trigger, SM100 down from M = 9.
 - **Model** ([#70300](https://github.com/vllm-project/vllm/pull/70300)): HY4 Flash: support pipeline parallelism and DFly with PD disaggregation.
+- **ROCm** ([#70258](https://github.com/vllm-project/vllm/pull/70258)): Support dynamic EPLB with AITER MegaMoE.
 - **Kernel** ([#70253](https://github.com/vllm-project/vllm/pull/70253)): Fused GDN MTP: support 16-token verify windows.
 - **Perf** ([#70187](https://github.com/vllm-project/vllm/pull/70187)): Split-K, fused tiny-M slots, PDL, and cvt.rn.bf16x2.e4m3x2 for Blackwell FP8 QSA.
 - **Perf** ([#70178](https://github.com/vllm-project/vllm/pull/70178)): Size sparse-indexer decode logits by the DCP-local context.
 - **Perf** ([#70160](https://github.com/vllm-project/vllm/pull/70160)): Add SM100 tcgen05 fused HC down+inject+SiLU kernel.
 - **CI** ([#70159](https://github.com/vllm-project/vllm/pull/70159)): Skip the global cleanup after kernel tests that skipped themselves.
-- **CI** ([#70155](https://github.com/vllm-project/vllm/pull/70155)): Speed up the block-quant reference matmul in kernel tests.
 - **Perf** ([#70187](https://github.com/vllm-project/vllm/pull/70187)): Split-K, fused tiny-M slots, PDL, and cvt.rn.bf16x2.e4m3x2 for Blackwell FP8 QSA (@gau-nernst, #70187).
 - **Model** ([#69960](https://github.com/vllm-project/vllm/pull/69960)): Inkling: relative attention on SM8x via Inkling 2's Triton kernel (@amasin2111, #69960).
 - **XPU** ([#70344](https://github.com/vllm-project/vllm/pull/70344)): Run Intel V1 test on 24+ GiB GPUs (@zhenwei-intel, #70344).
@@ -116,11 +116,13 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **[Model]** Remove DBRX (@hmellor, #70133). ([#70133](https://github.com/vllm-project/vllm/pull/70133))
 - **[Model]** Remove TeleFLM (@vyomakesh0728, #69929). ([#69929](https://github.com/vllm-project/vllm/pull/69929))
 - **[Perf]** Use FP8 Q for QSA attention with an FP8 KV cache (@gau-nernst, #70349). ([#70349](https://github.com/vllm-project/vllm/pull/70349))
+- **[ROCm]** Gate EPLB rearrangement on per-layer rank load imbalance (@shen-shanshan, #70343). ([#70343](https://github.com/vllm-project/vllm/pull/70343))
 - **[CI]** Expect prefiller prefix hits one unit lower under P/D (@bogdan-petkovic, #70333). ([#70333](https://github.com/vllm-project/vllm/pull/70333))
 - **[ROCm]** Fix HY4 sequence parallel test on the ROCm decoder layer (@stefankoncarevic, #70305). ([#70305](https://github.com/vllm-project/vllm/pull/70305))
 - **[Refactor]** Unify MambaBase prefill checkpoint alignment interface (@specture724, #70289). ([#70289](https://github.com/vllm-project/vllm/pull/70289))
 - **[Recipe]** Kimi-K3.1-Pro: GB200 AgentX presets, align with InferenceX#5199 (@abmfy, #70285). ([#70285](https://github.com/vllm-project/vllm/pull/70285))
 - **[Rust Frontend]** Encode special-token spellings in client text as plain text (@AndreasKaratzas, #70271). ([#70271](https://github.com/vllm-project/vllm/pull/70271))
+- **[ROCm]** Support dynamic EPLB with AITER MegaMoE (@shen-shanshan, #70258). ([#70258](https://github.com/vllm-project/vllm/pull/70258))
 - **[Kernel]** Fused GDN MTP: support 16-token verify windows (@tanish-malekar, #70253). ([#70253](https://github.com/vllm-project/vllm/pull/70253))
 - **[Recipe]** Kimi-K3.1-Pro: B300 PD preset points 64, 264 and 640, align with InferenceX#5175 (@mispa-ms, #70188). ([#70188](https://github.com/vllm-project/vllm/pull/70188))
 - **[Perf]** Size sparse-indexer decode logits by the DCP-local context (@SherifWaly, #70178). ([#70178](https://github.com/vllm-project/vllm/pull/70178))
@@ -132,7 +134,6 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **[ROCm]** Move MI300 Quantization, MoE, distributed, and batch invariance jobs to DPX (@sheralskumar, #69952). ([#69952](https://github.com/vllm-project/vllm/pull/69952))
 - **[ROCm]** Make the child stack dump work on Python 3.14 (@bogdan-petkovic, #69911). ([#69911](https://github.com/vllm-project/vllm/pull/69911))
 - **[Rust Frontend]** Cap Qwen3-VL videos at 32 per prompt by default (@BugenZhao, #69864). ([#69864](https://github.com/vllm-project/vllm/pull/69864))
-- **[Kimi K3]** Honor indexer_logits_dtype in the DSA indexer (@mispa-ms, #69838). ([#69838](https://github.com/vllm-project/vllm/pull/69838))
 - **[Model]** HY4 Flash: support pipeline parallelism and DFly with PD disaggregation (@jeejeelee, #70300). ([#70300](https://github.com/vllm-project/vllm/pull/70300))
 - **[Model]** Apply an online quantization target to the lm_head (@avifenesh, #70214). ([#70214](https://github.com/vllm-project/vllm/pull/70214))
 - **[Performance]** Cache interpolated get_abs_pos embeddings in vision encoders (@QwertyJack, #70136). ([#70136](https://github.com/vllm-project/vllm/pull/70136))
@@ -147,6 +148,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **[Bugfix]** Apply checkpoint converters to the renamed weights (@lucamotz, #69995). ([#69995](https://github.com/vllm-project/vllm/pull/69995))
 - **[Bugfix]** Import shared host KV on every node's host leader (@Ankit1478, #69901). ([#69901](https://github.com/vllm-project/vllm/pull/69901))
 - **[Transformers backend]** Fix `model_impl="transformers"` for architectures Transformers doesn't have (@lucamotz, #69955). ([#69955](https://github.com/vllm-project/vllm/pull/69955))
+- **[CI]** Fix flaky DeepCLIP and Step3 position embedding cache test (@gty111, #70558). ([#70558](https://github.com/vllm-project/vllm/pull/70558))
 - **[CI]** Make the DGX Spark MoE Kernels step optional (@mgoin, #70412). ([#70412](https://github.com/vllm-project/vllm/pull/70412))
 - **[CI]** Size torch CPU threads in tests to the container CPU quota (@stefankoncarevic, #70356). ([#70356](https://github.com/vllm-project/vllm/pull/70356))
 - **[CI]** Skip the MoE entry cleanup after tests that skipped themselves (@stefankoncarevic, #70355). ([#70355](https://github.com/vllm-project/vllm/pull/70355))
@@ -189,9 +191,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **[Rust Frontend]** Export vllm:nixl_num_declined_expired_reads (@BugenZhao, #69863). ([#69863](https://github.com/vllm-project/vllm/pull/69863))
 - **[Rust Frontend]** Count vllm:num_preemptions from scheduler stats (@BugenZhao, #69862). ([#69862](https://github.com/vllm-project/vllm/pull/69862))
 - **[Rust Frontend]** Count vllm:admission_rejections (@chenzl25, #69856). ([#69856](https://github.com/vllm-project/vllm/pull/69856))
-- **[Security]** Reserve HF tokenizer options in chat requests (@jperezdealgaba, #69852). ([#69852](https://github.com/vllm-project/vllm/pull/69852))
-- **[Rust Frontend]** Export OffloadingConnector KV offload metrics (@BugenZhao, #69848). ([#69848](https://github.com/vllm-project/vllm/pull/69848))
-- **[Renderer]** Pass media_io_kwargs to renderer via prompt_extras (@noooop, #69842). ([#69842](https://github.com/vllm-project/vllm/pull/69842))
+- **[Bugfix]** Keep the multimodal processor cache across a keep pause (@hivaze, #70421). ([#70421](https://github.com/vllm-project/vllm/pull/70421))
 - **[Bugfix]** Return 400 for non-iterable message tool_calls (@bantianyue, #70293). ([#70293](https://github.com/vllm-project/vllm/pull/70293))
 - **[Bugfix]** Use inline PTX in cute_utils.mbarrier (@TorinLi, #70277). ([#70277](https://github.com/vllm-project/vllm/pull/70277))
 - **[Bugfix]** Read the conv cache in short_conv prefill tiles that end in padding (@gau-nernst, #70246). ([#70246](https://github.com/vllm-project/vllm/pull/70246))
