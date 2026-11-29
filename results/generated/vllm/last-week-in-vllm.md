@@ -33,14 +33,14 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 
 ## 4. Should I Upgrade?
 **Verdict**: UPGRADE WITH CONFIG CHECK — High-ROI throughput/stability gains, but review breaking flag/API removals first
+- **Before You Upgrade**: Render image_pil parts in the Inkling chat renderers -> Action: Included in weekly merge #70511 (2026-11-29). ([#70511](https://github.com/vllm-project/vllm/pull/70511))
+- **Before You Upgrade**: Keep placeholders in item order when items match out of order -> Action: Included in weekly merge #70480 (2026-11-29). ([#70480](https://github.com/vllm-project/vllm/pull/70480))
 - **Before You Upgrade**: Keep the multimodal processor cache across a keep pause -> Action: Included in weekly merge #70421 (2026-11-28). ([#70421](https://github.com/vllm-project/vllm/pull/70421))
 - **Before You Upgrade**: Gate EPLB rearrangement on per-layer rank load imbalance -> Action: Included in weekly merge #70343 (2026-11-29). ([#70343](https://github.com/vllm-project/vllm/pull/70343))
 - **Before You Upgrade**: Return 400 for non-iterable message tool_calls -> Action: Included in weekly merge #70293 (2026-11-27). ([#70293](https://github.com/vllm-project/vllm/pull/70293))
 - **Before You Upgrade**: Use inline PTX in cute_utils.mbarrier -> Action: Included in weekly merge #70277 (2026-11-27). ([#70277](https://github.com/vllm-project/vllm/pull/70277))
 - **Before You Upgrade**: Read the conv cache in short_conv prefill tiles that end in padding -> Action: Included in weekly merge #70246 (2026-11-27). ([#70246](https://github.com/vllm-project/vllm/pull/70246))
 - **Before You Upgrade**: Use Triton for Gemma 4 batch invariance -> Action: Included in weekly merge #70234 (2026-11-27). ([#70234](https://github.com/vllm-project/vllm/pull/70234))
-- **Before You Upgrade**: Enable Inkling 2 expert GEMMs on Rubin (SM107) -> Action: Included in weekly merge #70185 (2026-11-28). ([#70185](https://github.com/vllm-project/vllm/pull/70185))
-- **Before You Upgrade**: Pass is_ultraquant_run in automatic attention backend selection -> Action: Included in weekly merge #70169 (2026-11-26). ([#70169](https://github.com/vllm-project/vllm/pull/70169))
 - **Security**: Restrict inline request templates in Cohere serving (@jperezdealgaba, #69969). ([#69969](https://github.com/vllm-project/vllm/pull/69969))
 - **Security**: Bound Jina ranking prompt preprocessing (@jperezdealgaba, #69967). ([#69967](https://github.com/vllm-project/vllm/pull/69967))
 
@@ -87,13 +87,13 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 
 ### Weekly / Patch Merge Pulse
 - `2026-11-29` [CI] Fix flaky DeepCLIP and Step3 position embedding cache test ([#70558](https://github.com/vllm-project/vllm/pull/70558)) by @gty111
+- `2026-11-29` [Bugfix][Frontend] Render image_pil parts in the Inkling chat renderers ([#70511](https://github.com/vllm-project/vllm/pull/70511)) by @Heman10x-NGU
+- `2026-11-29` [Bugfix][Multimodal] Keep placeholders in item order when items match out of order ([#70480](https://github.com/vllm-project/vllm/pull/70480)) by @BachNg311
 - `2026-11-28` [Bugfix][Core] Keep the multimodal processor cache across a keep pause ([#70421](https://github.com/vllm-project/vllm/pull/70421)) by @hivaze
 - `2026-11-28` [CI] Make the DGX Spark MoE Kernels step optional ([#70412](https://github.com/vllm-project/vllm/pull/70412)) by @mgoin
 - `2026-11-27` [Misc] Move Hugging Face references from `vllm-project` to `vllm` org ([#70374](https://github.com/vllm-project/vllm/pull/70374)) by @hmellor
 - `2026-11-28` [CI]  Size torch CPU threads in tests to the container CPU quota ([#70356](https://github.com/vllm-project/vllm/pull/70356)) by @stefankoncarevic
 - `2026-11-28` [CI] Skip the MoE entry cleanup after tests that skipped themselves ([#70355](https://github.com/vllm-project/vllm/pull/70355)) by @stefankoncarevic
-- `2026-11-28` [Perf][Qwen4Exp] Use FP8 Q for QSA attention with an FP8 KV cache ([#70349](https://github.com/vllm-project/vllm/pull/70349)) by @gau-nernst
-- `2026-11-27` [CI] Use SingleRankGroup instead of dist_init in single-GPU kernel tests ([#70348](https://github.com/vllm-project/vllm/pull/70348)) by @stefankoncarevic
 
 ## 6. Where's the Proof?
 - **Perf** ([#70349](https://github.com/vllm-project/vllm/pull/70349)): Use FP8 Q for QSA attention with an FP8 KV cache.
@@ -109,6 +109,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **Perf** ([#70187](https://github.com/vllm-project/vllm/pull/70187)): Split-K, fused tiny-M slots, PDL, and cvt.rn.bf16x2.e4m3x2 for Blackwell FP8 QSA (@gau-nernst, #70187).
 - **Model** ([#69960](https://github.com/vllm-project/vllm/pull/69960)): Inkling: relative attention on SM8x via Inkling 2's Triton kernel (@amasin2111, #69960).
 - **XPU** ([#70344](https://github.com/vllm-project/vllm/pull/70344)): Run Intel V1 test on 24+ GiB GPUs (@zhenwei-intel, #70344).
+- **Bugfix** ([#70511](https://github.com/vllm-project/vllm/pull/70511)): Render image_pil parts in the Inkling chat renderers (@Heman10x-NGU, #70511).
 
 ### Complete Feature Graduation & Enhancement Rollup
 - **[Perf]** Split-K, fused tiny-M slots, PDL, and cvt.rn.bf16x2.e4m3x2 for Blackwell FP8 QSA (@gau-nernst, #70187). ([#70187](https://github.com/vllm-project/vllm/pull/70187))
@@ -147,6 +148,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **[Bugfix]** Avoid importing ROCm platform in AITER W4A16 support check on non-ROCm (@zhenwei-intel, #70009). ([#70009](https://github.com/vllm-project/vllm/pull/70009))
 - **[Bugfix]** Apply checkpoint converters to the renamed weights (@lucamotz, #69995). ([#69995](https://github.com/vllm-project/vllm/pull/69995))
 - **[Bugfix]** Import shared host KV on every node's host leader (@Ankit1478, #69901). ([#69901](https://github.com/vllm-project/vllm/pull/69901))
+- **[Bugfix]** Render image_pil parts in the Inkling chat renderers (@Heman10x-NGU, #70511). ([#70511](https://github.com/vllm-project/vllm/pull/70511))
 - **[Transformers backend]** Fix `model_impl="transformers"` for architectures Transformers doesn't have (@lucamotz, #69955). ([#69955](https://github.com/vllm-project/vllm/pull/69955))
 - **[CI]** Fix flaky DeepCLIP and Step3 position embedding cache test (@gty111, #70558). ([#70558](https://github.com/vllm-project/vllm/pull/70558))
 - **[CI]** Make the DGX Spark MoE Kernels step optional (@mgoin, #70412). ([#70412](https://github.com/vllm-project/vllm/pull/70412))
@@ -168,6 +170,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **[LoRA]** Add --lora-split-k-reduction for LoRA BI (@jeejeelee, #70197). ([#70197](https://github.com/vllm-project/vllm/pull/70197))
 - **[Perf]** Add SM100 tcgen05 fused HC down+inject+SiLU kernel (@gau-nernst, #70160). ([#70160](https://github.com/vllm-project/vllm/pull/70160))
 - **[CI]** Skip the global cleanup after kernel tests that skipped themselves (@stefankoncarevic, #70159). ([#70159](https://github.com/vllm-project/vllm/pull/70159))
+- **[Misc]** Explain the non-Linux early return in collect_env.get_pkg_version (@Cross2pro, #70152). ([#70152](https://github.com/vllm-project/vllm/pull/70152))
 - **[Rust Frontend]** Accept Python's inverse spellings of boolean flags (@BugenZhao, #70096). ([#70096](https://github.com/vllm-project/vllm/pull/70096))
 - **[Rust Frontend]** Return empty logprobs for chat and generate requests aborted during prefill (@BugenZhao, #70095). ([#70095](https://github.com/vllm-project/vllm/pull/70095))
 - **[Rust Frontend]** Bound allowed_token_ids by the model vocabulary (@BugenZhao, #70093). ([#70093](https://github.com/vllm-project/vllm/pull/70093))
@@ -188,9 +191,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **[Qwen4Exp]** Keep QSA cache layouts consistent across prefill and decode (@peakcrosser7, #69882). ([#69882](https://github.com/vllm-project/vllm/pull/69882))
 - **[Transformers backend]** Splice the fused MoE into the MoE block's traced forward (@hmellor, #69868). ([#69868](https://github.com/vllm-project/vllm/pull/69868))
 - **[Rust Frontend]** Echo null logprobs for prompt tokens the engine never scored (@BugenZhao, #69865). ([#69865](https://github.com/vllm-project/vllm/pull/69865))
-- **[Rust Frontend]** Export vllm:nixl_num_declined_expired_reads (@BugenZhao, #69863). ([#69863](https://github.com/vllm-project/vllm/pull/69863))
-- **[Rust Frontend]** Count vllm:num_preemptions from scheduler stats (@BugenZhao, #69862). ([#69862](https://github.com/vllm-project/vllm/pull/69862))
-- **[Rust Frontend]** Count vllm:admission_rejections (@chenzl25, #69856). ([#69856](https://github.com/vllm-project/vllm/pull/69856))
+- **[Bugfix]** Keep placeholders in item order when items match out of order (@BachNg311, #70480). ([#70480](https://github.com/vllm-project/vllm/pull/70480))
 - **[Bugfix]** Keep the multimodal processor cache across a keep pause (@hivaze, #70421). ([#70421](https://github.com/vllm-project/vllm/pull/70421))
 - **[Bugfix]** Return 400 for non-iterable message tool_calls (@bantianyue, #70293). ([#70293](https://github.com/vllm-project/vllm/pull/70293))
 - **[Bugfix]** Use inline PTX in cute_utils.mbarrier (@TorinLi, #70277). ([#70277](https://github.com/vllm-project/vllm/pull/70277))
