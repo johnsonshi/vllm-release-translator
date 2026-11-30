@@ -70,12 +70,12 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **Technical change**: Support dynamic EPLB with AITER MegaMoE (@shen-shanshan, #70258).
 - **Technical change**: Pass is_ultraquant_run in automatic attention backend selection (@SRKRZ23, #70169).
 - **Operational impact**: Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code
-### 5. Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore ([#70289](https://github.com/vllm-project/vllm/pull/70289), [#70178](https://github.com/vllm-project/vllm/pull/70178), [#69864](https://github.com/vllm-project/vllm/pull/69864), [#70300](https://github.com/vllm-project/vllm/pull/70300))
+### 5. Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore ([#70289](https://github.com/vllm-project/vllm/pull/70289), [#70178](https://github.com/vllm-project/vllm/pull/70178), [#70300](https://github.com/vllm-project/vllm/pull/70300), [#70038](https://github.com/vllm-project/vllm/pull/70038))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating disaggregated serving relied on older execution paths or manual tuning on Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways.
 - **Technical change**: Unify MambaBase prefill checkpoint alignment interface (@specture724, #70289).
 - **Technical change**: Size sparse-indexer decode logits by the DCP-local context (@SherifWaly, #70178).
-- **Technical change**: Cap Qwen3-VL videos at 32 per prompt by default (@BugenZhao, #69864).
 - **Technical change**: HY4 Flash: support pipeline parallelism and DFly with PD disaggregation (@jeejeelee, #70300).
+- **Technical change**: Remove unused SleepModeState and uncalled capability flags (@aoshen02, #70038).
 - **Operational impact**: Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore
 ### 6. Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3) ([#70333](https://github.com/vllm-project/vllm/pull/70333), [#70285](https://github.com/vllm-project/vllm/pull/70285), [#70271](https://github.com/vllm-project/vllm/pull/70271), [#70188](https://github.com/vllm-project/vllm/pull/70188))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating frontier moe & sparse-mla speedups relied on older execution paths or manual tuning on NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters.
@@ -92,8 +92,8 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - `2026-11-28` [Bugfix][Core] Keep the multimodal processor cache across a keep pause ([#70421](https://github.com/vllm-project/vllm/pull/70421)) by @hivaze
 - `2026-11-28` [CI] Make the DGX Spark MoE Kernels step optional ([#70412](https://github.com/vllm-project/vllm/pull/70412)) by @mgoin
 - `2026-11-27` [Misc] Move Hugging Face references from `vllm-project` to `vllm` org ([#70374](https://github.com/vllm-project/vllm/pull/70374)) by @hmellor
+- `2026-11-30` [Cleanup] Remove unused MiniMaxText01 linear attention code ([#70362](https://github.com/vllm-project/vllm/pull/70362)) by @ZJY0516
 - `2026-11-28` [CI]  Size torch CPU threads in tests to the container CPU quota ([#70356](https://github.com/vllm-project/vllm/pull/70356)) by @stefankoncarevic
-- `2026-11-28` [CI] Skip the MoE entry cleanup after tests that skipped themselves ([#70355](https://github.com/vllm-project/vllm/pull/70355)) by @stefankoncarevic
 
 ## 6. Where's the Proof?
 - **Perf** ([#70349](https://github.com/vllm-project/vllm/pull/70349)): Use FP8 Q for QSA attention with an FP8 KV cache.
@@ -134,7 +134,6 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **[ROCm]** fp8_ds_mla with sinks, ShardQ and iHC sequence parallelism on ROCm (@AndreasKaratzas, #70004). ([#70004](https://github.com/vllm-project/vllm/pull/70004))
 - **[ROCm]** Move MI300 Quantization, MoE, distributed, and batch invariance jobs to DPX (@sheralskumar, #69952). ([#69952](https://github.com/vllm-project/vllm/pull/69952))
 - **[ROCm]** Make the child stack dump work on Python 3.14 (@bogdan-petkovic, #69911). ([#69911](https://github.com/vllm-project/vllm/pull/69911))
-- **[Rust Frontend]** Cap Qwen3-VL videos at 32 per prompt by default (@BugenZhao, #69864). ([#69864](https://github.com/vllm-project/vllm/pull/69864))
 - **[Model]** HY4 Flash: support pipeline parallelism and DFly with PD disaggregation (@jeejeelee, #70300). ([#70300](https://github.com/vllm-project/vllm/pull/70300))
 - **[Model]** Apply an online quantization target to the lm_head (@avifenesh, #70214). ([#70214](https://github.com/vllm-project/vllm/pull/70214))
 - **[Performance]** Cache interpolated get_abs_pos embeddings in vision encoders (@QwertyJack, #70136). ([#70136](https://github.com/vllm-project/vllm/pull/70136))
@@ -150,6 +149,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Day-0 Model Architect
 - **[Bugfix]** Import shared host KV on every node's host leader (@Ankit1478, #69901). ([#69901](https://github.com/vllm-project/vllm/pull/69901))
 - **[Bugfix]** Render image_pil parts in the Inkling chat renderers (@Heman10x-NGU, #70511). ([#70511](https://github.com/vllm-project/vllm/pull/70511))
 - **[Transformers backend]** Fix `model_impl="transformers"` for architectures Transformers doesn't have (@lucamotz, #69955). ([#69955](https://github.com/vllm-project/vllm/pull/69955))
+- **[Cleanup]** Remove unused MiniMaxText01 linear attention code (@ZJY0516, #70362). ([#70362](https://github.com/vllm-project/vllm/pull/70362))
 - **[CI]** Fix flaky DeepCLIP and Step3 position embedding cache test (@gty111, #70558). ([#70558](https://github.com/vllm-project/vllm/pull/70558))
 - **[CI]** Make the DGX Spark MoE Kernels step optional (@mgoin, #70412). ([#70412](https://github.com/vllm-project/vllm/pull/70412))
 - **[CI]** Size torch CPU threads in tests to the container CPU quota (@stefankoncarevic, #70356). ([#70356](https://github.com/vllm-project/vllm/pull/70356))
