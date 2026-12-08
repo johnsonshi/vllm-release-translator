@@ -91,8 +91,259 @@ PUBLICATION_DATA = {
         },
         "releases": [
             {
-                "version": "v0.34.0",
+                "version": "v0.35.0",
                 "badge": "Latest Release",
+                "date": "2026-12-08",
+                "stats": "1,709 commits from 571 contributors (193 new)",
+                "headline": "Kimi K3.1 Pro, Tencent HY4 & Inkling 2 Serving, Python 3.14 / CUDA 13.2 / ROCm 10.1 Defaults, and 2.63× Blackwell QSA Speedups",
+                "executive_summary": "vLLM 0.35.0 is a massive 1,709-commit release that makes Kimi K3.1 Pro, Tencent HY4 / HY4 Flash, and Thinking Machines Inkling 2 Small (594B-A17B, 1M context) & Mini servable end-to-end, while bringing DeepSeek-V4.1 to A100 and H100 GPUs. It upgrades all official Docker images and wheels to Python 3.14, CUDA 13.2.1, and ROCm 10.1, turns on zero-SM NVLink copy-engine pipeline transport and one-sided FlashInfer NVLink all-to-all by default, and delivers up to 2.63× faster decode on NVIDIA Blackwell and 2.16× faster decode steps on AMD Instinct MI300X/MI355X.",
+                "five_parts": {
+                    "high_level_changes": [
+                        {
+                            "headline": "End-to-End Serving for Kimi K3.1 Pro, Tencent HY4 & Inkling 2",
+                            "plain_summary": "Unlocks full production serving for Kimi K3.1 Pro (Blackwell & MI355X), Tencent HY4 / HY4 Flash (multimodal + DFly speculative decoding), and Thinking Machines Inkling 2 Small (594B-A17B, 1M context) & Mini—plus DeepSeek-V4.1 support on NVIDIA A100 and H100."
+                        },
+                        {
+                            "headline": "Default Runtime Upgrade to Python 3.14, CUDA 13.2.1 & ROCm 10.1",
+                            "plain_summary": "Moves all official Docker images (CUDA, ROCm, XPU, CPU) from Python 3.12 to Python 3.14, upgrades CUDA builds to CUDA 13.2.1 (FlashInfer 0.7.6.post1), and upgrades AMD builds to ROCm 10.1 (AITER v0.1.30.post2 & MORI v1.2.4)."
+                        },
+                        {
+                            "headline": "Up to 2.63× Blackwell Decode & Zero-SM NVLink Pipeline Transport",
+                            "plain_summary": "Turns on `latency_specialized` decode by default for GLM-5.3-Flash on GB300 (+27% E2E throughput), adds Blackwell FP8 QSA kernels for Qwen4Exp (2.63× decode/verify), and enables zero-SM NVLink copy-engine PP transport and one-sided NVLink all-to-all by default."
+                        },
+                        {
+                            "headline": "3.76× Denser ROCm MXFP4 KV Cache & 2.16× Faster AMD MonoKernels",
+                            "plain_summary": "Adds `mxfp4_mla` NoPE KV cache on AMD Instinct GPUs (packing 3.76× more tokens per GiB than BF16), 2.16× faster DeepSeek-V4.1-Flash TP8 monokernel decode on 8× MI300X, and +46.2% Kimi-K3 decode throughput on MI355X."
+                        },
+                        {
+                            "headline": "HiSparse 4.8× Long-Context Concurrency & GPUDirect Storage KV Offloading",
+                            "plain_summary": "Extends HiSparse hierarchical sparse KV management to GLM-5.3-Flash (3.4–4.8× more concurrent long requests), HY4 Flash, and Hopper SM90, alongside GPUDirect Storage (GDS) filesystem KV offloading and a new `/health_generate` readiness endpoint."
+                        }
+                    ],
+                    "big_deal": [
+                        {
+                            "title": "Kimi K3.1 Pro, Tencent HY4, Inkling 2 (1M Context) & DeepSeek-V4.1 on A100/H100",
+                            "status": "New Capability",
+                            "status_tone": "green",
+                            "prs": ["#66037", "#68296", "#67325", "#66497"],
+                            "before": "Kimi K3.1 Pro only had groundwork in v0.34.0 and was not servable; DeepSeek-V4.1 was restricted to newer Blackwell/Hopper paths without A100 SM80 CuTe DSL decode kernels.",
+                            "tech_bullets": [
+                                "Kimi K3.1 Pro is now servable end-to-end across NVIDIA Blackwell and AMD MI355X with TP8 KV cache, specialized decode, ROCm DCP, P/D disaggregation, and GQA sliding-window DSpark drafts (#66037, #66532, #65685, #68701).",
+                                "Tencent HY4 and HY4 Flash land with Flash hybrid attention, latent MoE, BF16/FP8/MXFP4 loading, MI355X enablement, and checkpoint-native DFly speculative decoding (#68296, #68875, #68839, #70300).",
+                                "Thinking Machines Inkling 2 Small (594B-total / 17B-active MoE, up to 1M context, bundled DSpark drafter) and Inkling 2 Mini run across Blackwell, Hopper, Ada, Ampere, and Rubin (#67325, #67880, #69028, #70185).",
+                                "DeepSeek-V4 and V4.1 gain SM80 (A100) and SM90 (H100) support with CuTe DSL decode kernels, MXFP4-packed Engram tables (-48.5% storage), and cross-engine NVLink/RDMA Engram pools (#66497, #61530, #67539)."
+                            ],
+                            "config_snippet": "vllm serve moonshotai/Kimi-K3.1-Pro --tensor-parallel-size 8\nvllm serve ThinkingMachines/Inkling-2-Small --max-model-len 1048576 --tensor-parallel-size 8"
+                        },
+                        {
+                            "title": "Python 3.14, CUDA 13.2.1 & ROCm 10.1 Become the Default Toolchain",
+                            "status": "Breaking Change",
+                            "status_tone": "amber",
+                            "prs": ["#68457", "#55387", "#62536", "#65107"],
+                            "before": "Official vLLM Docker containers and wheels targeted Python 3.12, CUDA 13.0, and ROCm 10.0.",
+                            "tech_bullets": [
+                                "All release Docker images (CUDA, ROCm, XPU, CPU) now run Python 3.14 by default, and ROCm `rocm101` wheels target Python 3.14 only (#68457, #70738).",
+                                "Default CUDA builds upgrade from CUDA 13.0.3 to CUDA 13.2.1 with FlashInfer 0.7.6.post1 and cuDNN frontend >= 1.33.0 (#55387, #70075, #71868).",
+                                "AMD ROCm images and wheels upgrade to ROCm 10.1 (`torch==2.13.0+rocm10.1.0`) with AITER v0.1.30.post2 and MORI v1.2.4 (#62536, #69442).",
+                                "Short DockerHub image aliases (`vllm/vllm:v0.35.0`, `vllm/vllm-rocm:v0.35.0`, `vllm/vllm-xpu:v0.35.0`) are now published alongside `vllm/vllm-openai*` (#65107)."
+                            ],
+                            "config_snippet": "docker pull vllm/vllm:v0.35.0\npip install vllm --extra-index-url https://wheels.vllm.ai/rocm/0.35.0/rocm101"
+                        },
+                        {
+                            "title": "NVIDIA Blackwell, Rubin & Hopper Kernel Speedups + Zero-SM NVLink Transport",
+                            "status": "Default / GA",
+                            "status_tone": "green",
+                            "prs": ["#67099", "#66512", "#66324", "#65896", "#54268"],
+                            "before": "Pipeline-parallel communication consumed streaming multiprocessors (SMs) on NVLink, and several specialized decode paths on GB300 required manual opt-in flags.",
+                            "tech_bullets": [
+                                "GLM-5.3-Flash enables `latency_specialized` decode by default on GB300 (+27.0% E2E throughput, #63102, #67099), skips unused MTP post-attention rows (+4.2% E2E, #67104), and fuses all-reduce + mHC + RMSNorm on Hopper (+8.7% E2E, #69001).",
+                                "Qwen4Exp (Qwen3.8-Flash-Next) adds Blackwell FP8 QSA sparse attention (2.63× decode/verify, 1.37–1.42× prefill, -4.4% median TPOT, #66512, #70187) and `tcgen05` / CuTe DSL hyperconnection kernels (#70160, #70329).",
+                                "MiniMax-M3.1-Flash adds CuTe DSL specialized decode on GB300 (32–33% faster decode step at concurrency 1, #66324).",
+                                "Zero-SM copy-engine PP transport over NVLink (#65896, #66677) and `flashinfer_nvlink_one_sided` all2all on Blackwell/Rubin (+10.5% on Qwen3.5 397B NVFP4 disaggregated serving, #54268) are now enabled by default."
+                            ],
+                            "config_snippet": "# Enabled automatically on GB200/GB300/B200 and Hopper NVLink nodes"
+                        },
+                        {
+                            "title": "AMD ROCm MonoKernels, Dynamic EPLB & 3.76× Denser MXFP4 MLA KV Cache",
+                            "status": "Default / GA",
+                            "status_tone": "cyan",
+                            "prs": ["#67540", "#61498", "#60321", "#66644"],
+                            "before": "ROCm MLA KV caches were limited to BF16/FP8 formats, and multi-kernel launch overhead bottlenecked low-batch interactivity on MI300X and MI355X.",
+                            "tech_bullets": [
+                                "DeepSeek-V4.1-Flash TP8 `--monokernel` on gfx942 delivers 2.16× faster decode steps at c=1 and 1.71× at c=4 on 8× MI300X (#67540), plus merged K2+K1 TP8 launches on MI355X (#65461).",
+                                "Kimi-K3 vanilla MonoKernel decode boosts output throughput by +46.2% at concurrency 1 on MI355X (#61498).",
+                                "New `mxfp4_mla` NoPE KV cache packs 3.76× more tokens per GiB than BF16 (#60321), while per-tensor FP8 KV cache adds +12.5% capacity and +7.6% throughput (#66036).",
+                                "AITER MegaMoE with dynamic Expert Parallel Load Balancing (EPLB) improves P90 token interactivity by +5.2–6.4% (#66644, #70258)."
+                            ],
+                            "config_snippet": "vllm serve deepseek-ai/DeepSeek-V4.1-Flash --tensor-parallel-size 8 --monokernel"
+                        },
+                        {
+                            "title": "HiSparse Long-Context Scaling, GPUDirect Storage KV Offload & /health_generate",
+                            "status": "New Capability",
+                            "status_tone": "green",
+                            "prs": ["#61243", "#66805", "#60505", "#67094"],
+                            "before": "Long-context MoE requests exhausted GPU HBM without hierarchical host-pool promotion, and standard `/health` checks did not verify that the GPU execution loop could actually generate tokens.",
+                            "tech_bullets": [
+                                "HiSparse hierarchical sparse KV caching expands to GLM-5.3-Flash (3.4–4.8× more concurrent long requests, #61243), HY4 Flash (#69026), QSA (#59209), Hopper FlashInfer SM90 (#61277), and Mooncake host-pool imports (#66502).",
+                                "KV offloading adds GPUDirect Storage (GDS) filesystem tiering (#66805), RDMA-capable object storage tier (#55855), background `async_init` CPU pinning (#66583), and eliminates 0.5–2s CPU LRU heap-compaction stalls (#69540).",
+                                "Speculative decoding adds DSpine parallel depth-conditioned decoding for Qwen (#67094), anchor-first DFlash/DFlash2 (#68827), and `prefill_context_kv_only` for P/D prefillers (#65217).",
+                                "Both Python and Rust frontends expose `/health_generate` for true end-to-end generation readiness probes (#60505, #70361) alongside incremental tool-call streaming for DeepSeek DSML, Kimi K3, MiniMax M3, and Muse (#66529, #66530)."
+                            ],
+                            "config_snippet": "curl -f http://localhost:8000/health_generate"
+                        }
+                    ],
+                    "who_benefits": [
+                        {
+                            "persona": "Frontier MoE & Long-Context Model Operators",
+                            "models": "Kimi K3.1 Pro, Tencent HY4 / HY4 Flash, Inkling 2 Small (1M context) & Mini, DeepSeek-V4.1",
+                            "gpus": "NVIDIA Blackwell, Hopper (H100/H200), Ampere (A100), Rubin & AMD MI355X",
+                            "impact": "Day-0 production serving for Kimi K3.1 Pro, HY4, and Inkling 2, plus DeepSeek-V4.1 unlocked on existing A100/H100 fleets."
+                        },
+                        {
+                            "persona": "NVIDIA Blackwell & Hopper High-Throughput Fleets",
+                            "models": "GLM-5.3-Flash, Qwen4Exp (Qwen3.8-Flash-Next), Qwen3.5 397B, MiniMax-M3.1-Flash",
+                            "gpus": "NVIDIA GB300, GB200, B200, and Hopper SM90",
+                            "impact": "2.63× faster Qwen4Exp FP8 QSA decode, +27% GLM-5.3-Flash E2E throughput on GB300, and +10.5% disaggregated throughput from one-sided NVLink all2all."
+                        },
+                        {
+                            "persona": "AMD Instinct MI300X & MI355X Operators",
+                            "models": "DeepSeek-V4.1-Flash, Kimi-K3, Muse Spark, Qwen3.5",
+                            "gpus": "AMD MI300X (gfx942), MI355X (CDNA4), and RDNA4 (ROCm 10.1)",
+                            "impact": "2.16× faster decode steps on 8× MI300X, +46.2% Kimi-K3 decode throughput on MI355X, and 3.76× denser KV cache with `mxfp4_mla`."
+                        },
+                        {
+                            "persona": "Disaggregated P/D & Tiered KV Storage Platforms",
+                            "models": "GLM-5.3-Flash, HY4 Flash, DeepSeek-V4.1, and multi-turn agent workloads",
+                            "gpus": "Multi-node NVLink / RDMA / GDS storage clusters & Intel XPU",
+                            "impact": "3.4–4.8× more concurrent long-context requests via HiSparse and up to 7.9× single-request decode throughput on Intel XPU graph mode."
+                        }
+                    ],
+                    "jargon_decoded": [
+                        {
+                            "term": "HiSparse (Hierarchical Sparse Attention & KV Pool)",
+                            "plain_english": "Keeps only the highest-scoring active KV cache pages in GPU HBM while parking cold context pages in a shared host DRAM pool, promoting pages back on demand.",
+                            "bottom_line": "Lets you serve 3.4×–4.8× more concurrent long-context requests on the same GPU count without OOMs."
+                        },
+                        {
+                            "term": "Copy-Engine PP Transport & One-Sided NVLink All2All",
+                            "plain_english": "Uses the GPU's dedicated DMA copy engines and one-sided NVLink writes to move activations between pipeline/expert ranks instead of burning compute SMs on communication kernels.",
+                            "bottom_line": "Frees up GPU compute cores for matrix math, boosting multi-GPU MoE throughput by 10%+ automatically."
+                        },
+                        {
+                            "term": "mxfp4_mla NoPE KV Cache",
+                            "plain_english": "Compresses the non-positional (NoPE) latent vectors of Multi-head Latent Attention (MLA) into 4-bit microscaling floats (`MXFP4`).",
+                            "bottom_line": "Packs 3.76× more KV cache tokens per GiB of VRAM than BF16 on AMD Instinct GPUs."
+                        },
+                        {
+                            "term": "DSpine & DFly Speculative Decoding",
+                            "plain_english": "Next-generation parallel depth-conditioned (DSpine) and checkpoint-native (DFly) speculative drafters that propose multiple tokens per step with minimal draft overhead.",
+                            "bottom_line": "Accelerates interactive token streaming on Qwen and Tencent HY4 models without hosting a separate heavy draft model."
+                        }
+                    ],
+                    "upgrade_guide": {
+                        "verdict": "Upgrade with Container & Flag Check — Huge speedups and model support, but official Docker images now run Python 3.14 / CUDA 13.2 / ROCm 10.1 and legacy Mamba1 / DBRX / lm-format-enforcer are removed.",
+                        "rows": [
+                            {
+                                "change": "Official Docker images upgraded from Python 3.12 to Python 3.14",
+                                "impact": "All release images (CUDA, ROCm, XPU, CPU) and `rocm101` wheels now run Python 3.14; ROCm 10.1 also removes `rocm-smi_lib`.",
+                                "action": "Rebuild any custom compiled Python 3.12 wheels or C extensions layered onto official vLLM containers.",
+                                "pr": "#68457"
+                            },
+                            {
+                                "change": "Mamba1, DBRX, TeleChat2/3, TeleFLM, OpenPangu-VL & JinaEmbeddingsV5 removed",
+                                "impact": "`MambaForCausalLM`, `FalconMambaForCausalLM`, `JambaForCausalLM`, `MAMBA1` backend, and DBRX are removed.",
+                                "action": "Stay on v0.34.0 for Mamba1/DBRX checkpoints or migrate to Mamba2 / hybrid models or the Transformers backend.",
+                                "pr": "#68177"
+                            },
+                            {
+                                "change": "`lm-format-enforcer` backend and legacy CLI flags removed",
+                                "impact": "`lm-format-enforcer`, `--mamba-cache-mode`, `--log-config-file`, `indexer_tp_shard_min_rows`, and `--disable-cascade-attn` are removed.",
+                                "action": "Use `--structured-outputs-config` with `xgrammar` / `guidance` (`backend=auto`) and remove deleted flags from launch scripts.",
+                                "pr": "#69564"
+                            },
+                            {
+                                "change": "Embedding and `lm_head` LoRA is now opt-in",
+                                "impact": "LoRA adapters touching input embeddings or `lm_head` are no longer wrapped by default.",
+                                "action": "Pass `--lora-enable-vocab-modules` if your LoRA adapters modify vocabulary embeddings or `lm_head`.",
+                                "pr": "#69354"
+                            },
+                            {
+                                "change": "`--monokernel` and `decode_backend=\"latency_specialized\"` unified",
+                                "impact": "`mono/envs.py` is removed; monokernel and latency-specialized decode share a single unified switch.",
+                                "action": "Use `--monokernel` (or `additional_config.decode_backend=\"latency_specialized\"`) and remove legacy mono env vars.",
+                                "pr": "#67315"
+                            },
+                            {
+                                "change": "Legacy `api_server`, `grpc_server`, `run_batch` & `torchao` deprecated",
+                                "impact": "Scheduled for removal in v0.37.0.",
+                                "action": "Migrate startup scripts to `vllm serve` and `vllm run_batch`.",
+                                "pr": "#66688"
+                            }
+                        ]
+                    },
+                    "proof_benchmarks": [
+                        {
+                            "label": "Qwen4Exp Blackwell FP8 QSA Sparse Attention",
+                            "hardware": "NVIDIA Blackwell (FP8 QSA decode/verify & prefill)",
+                            "metric": "2.63× decode/verify, 1.37–1.42× prefill",
+                            "pct_bar": 96,
+                            "pr": "#66512"
+                        },
+                        {
+                            "label": "HiSparse Long-Context Concurrent Request Capacity",
+                            "hardware": "GLM-5.3-Flash with HiSparse host/GPU paging",
+                            "metric": "3.4×–4.8× concurrent long requests",
+                            "pct_bar": 95,
+                            "pr": "#61243"
+                        },
+                        {
+                            "label": "ROCm mxfp4_mla NoPE KV Cache Density",
+                            "hardware": "AMD Instinct MI300X / MI355X vs. BF16 KV cache",
+                            "metric": "3.76× tokens per GiB",
+                            "pct_bar": 92,
+                            "pr": "#60321"
+                        },
+                        {
+                            "label": "DeepSeek-V4.1-Flash TP8 MonoKernel Decode",
+                            "hardware": "8× AMD Instinct MI300X (gfx942, c=1 / c=4)",
+                            "metric": "2.16× faster decode (c=1), 1.71× (c=4)",
+                            "pct_bar": 90,
+                            "pr": "#67540"
+                        },
+                        {
+                            "label": "Kimi-K3 Vanilla MonoKernel Decode Throughput",
+                            "hardware": "AMD Instinct MI355X (concurrency 1)",
+                            "metric": "+46.2% output throughput",
+                            "pct_bar": 84,
+                            "pr": "#61498"
+                        },
+                        {
+                            "label": "MiniMax-M3.1-Flash CuTe DSL Specialized Decode",
+                            "hardware": "NVIDIA GB300 (concurrency 1)",
+                            "metric": "32–33% faster decode step",
+                            "pct_bar": 78,
+                            "pr": "#66324"
+                        },
+                        {
+                            "label": "GLM-5.3-Flash Default Latency-Specialized Decode",
+                            "hardware": "NVIDIA GB300 TP4",
+                            "metric": "+27.0% E2E throughput",
+                            "pct_bar": 75,
+                            "pr": "#67099"
+                        },
+                        {
+                            "label": "Intel XPU Graph Mode (FULL_AND_PIECEWISE)",
+                            "hardware": "Intel XPU (`vllm-xpu-kernels` 0.1.18)",
+                            "metric": "Up to 7.9× single-req decode",
+                            "pct_bar": 94,
+                            "pr": "#69605"
+                        }
+                    ]
+                }
+            },
+            {
+                "version": "v0.34.0",
+                "badge": "Minor Release",
                 "date": "November 16, 2026",
                 "stats": "1,061 commits from 412 contributors and 10 new models",
                 "headline": "Extensible KV Cache by Default, Model Runner V2 Only, and Up to 1.95× Faster Blackwell Decode",
@@ -1021,6 +1272,7 @@ def _backfill_remaining_releases() -> None:
     releases (v1.37 - v1.28) are available in a single clean version list with YYYY-MM-DD dates.
     """
     date_map = {
+        "v0.35.0": "2026-12-08",
         "v0.34.0": "2026-11-16",
         "v0.33.0": "2026-11-02",
         "v0.32.0": "2026-10-18",

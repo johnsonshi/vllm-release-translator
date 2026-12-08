@@ -21,12 +21,12 @@ We evaluated six progressive release-translation architectures (`v0_naive_baseli
 
 | Generator Variant | Salience Recall | Risk Recall | Citation Precision | 5-Part Schema | Jargon Translation | Cluster Diversity | Anti-Blob Clarity | **Composite Score** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `v0_naive_baseline` | 46.9% | 17.6% | 100.0% | 32.8% | 0.0% | 98.2% | 16.5% | **44.5%** |
-| `v1_five_part_template` | 51.4% | 70.5% | 100.0% | 52.1% | 72.3% | 97.7% | 17.1% | **65.2%** |
-| `v2_salience_and_risk_ranker` | 63.5% | 81.4% | 100.0% | 70.6% | 80.3% | 97.6% | 15.9% | **73.3%** |
-| `v3_clustered_synthesis` | 83.1% | 86.8% | 100.0% | 95.0% | 93.1% | 95.0% | 13.5% | **82.9%** |
-| `v4_adoption_engine` | 94.8% | 100.0% | 100.0% | 100.0% | 97.0% | 94.6% | 0.0% | **88.0%** |
-| `v5_progressive_clarity_engine` | 93.5% | 100.0% | 100.0% | 100.0% | 97.0% | 94.8% | 99.0% | **97.6%** |
+| `v0_naive_baseline` | 47.4% | 17.1% | 100.0% | 33.1% | 0.0% | 98.2% | 16.6% | **44.6%** |
+| `v1_five_part_template` | 52.4% | 69.9% | 100.0% | 52.2% | 72.6% | 97.5% | 16.6% | **65.3%** |
+| `v2_salience_and_risk_ranker` | 63.8% | 79.8% | 100.0% | 70.6% | 80.4% | 97.4% | 15.4% | **73.0%** |
+| `v3_clustered_synthesis` | 83.9% | 87.1% | 100.0% | 95.1% | 91.4% | 95.0% | 13.1% | **83.0%** |
+| `v4_adoption_engine` | 95.0% | 100.0% | 100.0% | 100.0% | 96.6% | 94.7% | 0.0% | **88.0%** |
+| `v5_progressive_clarity_engine` | 93.7% | 100.0% | 100.0% | 100.0% | 96.6% | 94.9% | 99.0% | **97.6%** |
 
 ## 4. Structural Comparison: Kubernetes vs. vLLM Releases
 
@@ -35,4 +35,4 @@ We evaluated six progressive release-translation architectures (`v0_naive_baseli
 | **1. Release Cadence & Velocity** | Every ~4 months; operators plan upgrades quarterly with long deprecation windows (3 releases). | Every ~2 weeks (400–1,061 commits per release); teams skip versions or upgrade for a specific model/GPU drop, requiring immediate 'Should I upgrade?' triage. | Added explicit Executive Upgrade Verdict + breaking CLI/env-var migration table + weekly 'Last Week in vLLM' digest for teams tracking main. |
 | **2. Signal-to-Noise & Multi-PR Fragmentation** | One capability maps cleanly to one KEP ID (`KEP-1287`), even if implemented across 4 PRs. | No KEP IDs in release notes; a single breakthrough (e.g., DeepSeek-V4.1 support or Extensible KV Cache) fragments across 8–15 PRs touching kernels, quantization, scheduler, and ROCm. | Replaced single-bullet ranking (v2) with Multi-PR Capability Clustering (v3), merging fragmented PRs into unified capability theses. |
 | **3. Maturity vs. Hardware/Model Matrix** | Adoption depends on Feature Gate maturity (`Alpha` / `Beta` / `Stable`) and cluster version. | Adoption depends on a 3D matrix: **Models Served** (DeepSeek, Qwen, GLM, Llama) × **GPUs Owned** (Blackwell GB200/B200, Hopper H100/H200, AMD MI355X) × **Quantization Precision** (NVFP4, FP8, BF16). | Built the Part 2 'Who Benefits? (Models, GPUs & Bill)' table that explicitly binds each capability cluster to target model families, GPU architectures, and unit economics. |
-| **4. Proof & Quantitative Benchmarks** | Proof is primarily architectural correctness, API stability, and control-plane memory/latency safety. | Proof is heavily quantitative (165 explicit speedup/memory claims across 10 releases, e.g., '1.95x decode on 4xGB200', '433k -> 672k KV tokens on H200'). Stripping hardware/model context makes numbers meaningless. | Preserved exact hardware, concurrency, precision, and model conditions alongside every benchmark claim in Part 5 ('Where's the proof?'). |
+| **4. Proof & Quantitative Benchmarks** | Proof is primarily architectural correctness, API stability, and control-plane memory/latency safety. | Proof is heavily quantitative (177 explicit speedup/memory claims across 10 releases, e.g., '1.95x decode on 4xGB200', '433k -> 672k KV tokens on H200'). Stripping hardware/model context makes numbers meaningless. | Preserved exact hardware, concurrency, precision, and model conditions alongside every benchmark claim in Part 5 ('Where's the proof?'). |

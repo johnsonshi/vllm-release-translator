@@ -78,7 +78,7 @@ LWKD_FILES = [
 
 VLLM_VERSIONS = [
     (f"v0.{i}.0", "v0.33.0rc3" if i == 33 else f"v0.{i}.0")
-    for i in range(1, 35)
+    for i in range(1, 36)
 ]
 
 VLLM_PATCH_VERSIONS: list[tuple[str, str]] = []

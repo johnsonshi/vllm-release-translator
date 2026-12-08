@@ -1,0 +1,673 @@
+{
+  "project": "vllm",
+  "version": "v0.35.0",
+  "published_date": "2026-12-08",
+  "tldr_bullets": [],
+  "highlight_subsections": [
+    {
+      "heading": "New models",
+      "summary": "**New models**: Kimi K3.1 Pro is now fully servable across NVIDIA Blackwell and AMD MI355X with specialized decode, DCP, P/D disaggregation, and GQA DSpark drafts (#66037, #66532, #65685, #66027, #68701); Tencent HY4 and HY4 Flash with multimodal support, DFly speculative decoding, and ROCm MI355X enablement (#68296, #68875, #68839, #70300); Thinking Machines Inkling 2 Small (594B-A17B, 1M context, DSpark) and Inkling 2 Mini across Blackwell, Hopper, Ada, Ampere, and Rubin (#67325, #67880, #69028, #69165, #70185); NVIDIA Nemotron Shortcut (text, MTP, vision-language) (#68198) and Nemotron Labs Diffusion 3B/8B (#58387); Liquid AI LFM3-Omni (#65829); MiniCPM5-15B-A2.5B (#69127); IBM Granite Docling (#66581); ShieldGemma 2 for `/classify` (#68447); Base Labs mammoth-1 and elephant-1 (#63114); OmniASR (#69683) and Youtu-LLM (#69689) via the Transformers backend; plus DeepSeek-V4.1 support on A100 (SM80) and H100 (SM90) (#66497).",
+      "prs": [
+        "66037",
+        "66532",
+        "65685",
+        "66027",
+        "68701",
+        "68296",
+        "68875",
+        "68839",
+        "70300",
+        "67325",
+        "67880",
+        "69028",
+        "69165",
+        "70185",
+        "68198",
+        "58387",
+        "65829",
+        "69127",
+        "66581",
+        "68447",
+        "63114",
+        "69683",
+        "69689",
+        "66497"
+      ]
+    },
+    {
+      "heading": "Python 3.14, CUDA 13.2, and ROCm 10.1",
+      "summary": "**Python 3.14, CUDA 13.2, and ROCm 10.1**: all release Docker images (CUDA, ROCm, XPU, CPU) move from Python 3.12 to Python 3.14 by default (#68457); the default CUDA build moves from CUDA 13.0 to CUDA 13.2.1 with FlashInfer 0.7.6.post1 (#55387, #70075, #71868); and ROCm release images and wheels upgrade to ROCm 10.1 with AITER v0.1.30.post2 and MORI v1.2.4 (#62536, #69442).",
+      "prs": [
+        "68457",
+        "55387",
+        "70075",
+        "71868",
+        "62536",
+        "69442"
+      ]
+    },
+    {
+      "heading": "Major NVIDIA decode and prefill speedups",
+      "summary": "**Major NVIDIA decode and prefill speedups**: GLM-5.3-Flash enables `latency_specialized` by default on GB300 (+27.0% E2E throughput, #63102, #67099), skips unused MTP post-attention rows (+4.2% E2E throughput, #67104), and enables fused all-reduce + mHC + RMSNorm on Hopper (+8.7% E2E throughput, #69001); MiniMax-M3.1-Flash CuTe DSL specialized decode on GB300 (32-33% faster decode step at concurrency 1, #66324); Hopper SM90 MegaMoE for MXFP4 and block-FP8 via DeepGEMM and FlashInfer MoE-EP (#64061, #62603, #64289, #66812); Qwen4Exp Blackwell FP8 QSA (2.63x decode/verify, 1.37-1.42x prefill, -4.4% median TPOT, #66512, #70187, #69735) and `tcgen05` / CuTe DSL hyperconnection kernels (#70160, #70329, #70750); copy-engine PP transport on by default over NVLink (#65896, #66677); and `flashinfer_nvlink_one_sided` all2all on by default on Blackwell and Rubin (+10.5% on Qwen3.5 397B NVFP4 disaggregated serving, #54268).",
+      "prs": [
+        "63102",
+        "67099",
+        "67104",
+        "69001",
+        "66324",
+        "64061",
+        "62603",
+        "64289",
+        "66812",
+        "66512",
+        "70187",
+        "69735",
+        "70160",
+        "70329",
+        "70750",
+        "65896",
+        "66677",
+        "54268"
+      ]
+    },
+    {
+      "heading": "AMD ROCm",
+      "summary": "**AMD ROCm**: ROCm 10.1 + AITER v0.1.30.post2 + MORI v1.2.4 (#62536, #69442); DeepSeek-V4.1-Flash TP8 `--monokernel` on gfx942 (2.16x faster decode step at c=1, 1.71x at c=4 on 8x MI300X, #67540), fused K2+K1 TP8 launches on MI355X (#65461), AITER MegaMoE with dynamic EPLB (+5.2-6.4% p90 interactivity, #66644, #70258), and per-tensor FP8 KV cache (+12.5% capacity, up to +7.6% throughput, #66036); `mxfp4_mla` KV cache (3.76x tokens per GiB vs BF16, #60321); Kimi-K3 vanilla MonoKernel decode (+46.2% output throughput at c=1 on MI355X, #61498); Muse Spark persistent FlyDSL DSpark draft and Markov sampling monokernels (#65985, #66051); Qwen3.5 eager breakable-graph model on by default (#66320); `ROCM_RDNA_ATTN` (#63383), RDNA4 Octave KV (#67844), and gfx1170/gfx1171 enablement (#65202).",
+      "prs": [
+        "62536",
+        "69442",
+        "67540",
+        "65461",
+        "66644",
+        "70258",
+        "66036",
+        "60321",
+        "61498",
+        "65985",
+        "66051",
+        "66320",
+        "63383",
+        "67844",
+        "65202"
+      ]
+    },
+    {
+      "heading": "Engine core and large-scale serving",
+      "summary": "**Engine core and large-scale serving**: DSpine speculative decoding (#67094), anchor-first DFlash/DFlash2 (#68827), and `prefill_context_kv_only` for P/D prefillers (#65217); configurable `--async-scheduling-depth` (#64145); dual-batch overlap under pure TP (#63483); `/health_generate` readiness endpoint in Python and Rust frontends (#60505, #70361); multiple structured-output backends on one server (#67335); HiSparse extended to GLM-5.3-Flash (3.4-4.8x more concurrent long requests, #61243), HY4 Flash (#69026), QSA (#59209), Hopper FlashInfer SM90 (#61277), and Mooncake host-pool imports (#66502); GDS KV offloading (#66805), async CPU tier init (#66583), Mooncake EP all2all backend (#58375), and cross-engine NVLink/RDMA Engram & PLE pools (#67539, #68684, #68685).",
+      "prs": [
+        "67094",
+        "68827",
+        "65217",
+        "64145",
+        "63483",
+        "60505",
+        "70361",
+        "67335",
+        "61243",
+        "69026",
+        "59209",
+        "61277",
+        "66502",
+        "66805",
+        "66583",
+        "58375",
+        "67539",
+        "68684",
+        "68685"
+      ]
+    },
+    {
+      "heading": "Rust frontend and API",
+      "summary": "**Rust frontend and API**: incremental streaming tool-call arguments for DeepSeek DSML, Kimi K3, MiniMax M3, and Muse (#66529, #66530, #66531, #68766, #67021); `/v1/decisions`, `/v1/systemone`, `/generative_scoring`, `/health_generate`, scale-out render routes, and gRPC `Render` / `GrpcLlm` (#70031, #70077, #68612, #70361, #67889, #65994, #65503, #70224); client-executed tool search on `/v1/responses` (#69211); `--renderer-num-workers` defaults to 4 (#69041); and linear-time tool/lexer parsing fixes (#69500, #69636, #69637).",
+      "prs": [
+        "66529",
+        "66530",
+        "66531",
+        "68766",
+        "67021",
+        "70031",
+        "70077",
+        "68612",
+        "70361",
+        "67889",
+        "65994",
+        "65503",
+        "70224",
+        "69211",
+        "69041",
+        "69500",
+        "69636",
+        "69637"
+      ]
+    },
+    {
+      "heading": "Security hardening",
+      "summary": "**Security hardening**: 24 security PRs covering int64 pointer widening in CUDA kernels (#53131), auth middleware `--root-path` bypass fix (#52794), `PyNvVideoCodec >= 2.2.4` FFmpeg CVE fixes (#68991), pre-decode checks for embedding zip archives and video frames (#67316, #67314), per-prompt media preprocessing and tokenization bounds (#69098, #67348, #53473, #68904, #69939), and Sentence Transformers module path containment (#61430).",
+      "prs": [
+        "53131",
+        "52794",
+        "68991",
+        "67316",
+        "67314",
+        "69098",
+        "67348",
+        "53473",
+        "68904",
+        "69939",
+        "61430"
+      ]
+    },
+    {
+      "heading": "Breaking changes and removals",
+      "summary": "**Breaking changes and removals**: Mamba1 models and kernels removed (#68177); `lm-format-enforcer` structured-outputs backend removed (#69564); `--mamba-cache-mode` (#63830), `--log-config-file` / `indexer_tp_shard_min_rows` (#67679), and `--disable-cascade-attn` (#68789) removed; DBRX (#70133), TeleChat2/3 (#67035), TeleFLM (#69929), OpenPangu-VL (#67632), and `JinaEmbeddingsV5Model` (#70800) removed; embedding/lm_head LoRA is now opt-in (#69354); legacy `grpc_server`, `api_server`, `run_batch` (#66688) and the TorchAO quantization backend (#69066) are deprecated for removal in v0.37.0.",
+      "prs": [
+        "68177",
+        "69564",
+        "63830",
+        "67679",
+        "68789",
+        "70133",
+        "67035",
+        "69929",
+        "67632",
+        "70800",
+        "69354",
+        "66688",
+        "69066"
+      ]
+    }
+  ],
+  "upgrade_rows": [
+    {
+      "change": "**Python 3.14 in Docker images**: all official images now use Python 3.14 instead of 3.12 (#68457); rebuild or update any custom Python 3.12 extensions/site-packages mounted into release containers. ROCm `rocm101` wheels target Python 3.14 only, and ROCm 10.1 removes `rocm-smi_lib` (#62536).",
+      "action": "Verify compatibility before upgrading",
+      "prs": [
+        "68457",
+        "62536"
+      ]
+    },
+    {
+      "change": "**Removed models and kernels**: Mamba1 models (`MambaForCausalLM`, `FalconMambaForCausalLM`, `JambaForCausalLM`), `MambaMixer`, the `MAMBA1` attention backend, `selective_scan_fwd`, and the Jamba tool parser are removed (#68177); DBRX (#70133), TeleChat2 and TeleChat3 (#67035), TeleFLM (#69929), OpenPangu-VL (#67632), and `JinaEmbeddingsV5Model` / `--hf-overrides '{\"jina_task\": ...}'` (#70800) are removed.",
+      "action": "Verify compatibility before upgrading",
+      "prs": [
+        "68177",
+        "70133",
+        "67035",
+        "69929",
+        "67632",
+        "70800"
+      ]
+    },
+    {
+      "change": "**Removed backends, flags, and modes**: the `lm-format-enforcer` structured-outputs backend is removed (#69564); `--mamba-cache-mode` (#63830), `--log-config-file` and `indexer_tp_shard_min_rows` (#67679), and `--disable-cascade-attn` (#68789) are removed; Fast Start IPC `copy` mode is removed (#68388); `TORCH_SDPA` is rejected for decoder attention (#64965); and `phi4_mini_json` tool parser is removed from the Rust frontend (#69598).",
+      "action": "Verify compatibility before upgrading",
+      "prs": [
+        "69564",
+        "63830",
+        "67679",
+        "68789",
+        "68388",
+        "64965",
+        "69598"
+      ]
+    },
+    {
+      "change": "**Deprecations**: legacy `grpc_server`, `api_server`, and `run_batch` entrypoints (removal in v0.37.0; migrate to `vllm serve` / `vllm run_batch`, #66688); the `torchao` quantization backend (removal in v0.37.0, #69066); `CompilationConfig.cudagraph_copy_inputs` (no-op, #69675); and `VLLM_OBJECT_STORAGE_SHM_BUFFER_NAME` (#68900).",
+      "action": "Verify compatibility before upgrading",
+      "prs": [
+        "66688",
+        "69066",
+        "69675",
+        "68900"
+      ]
+    },
+    {
+      "change": "**Behavior & validation changes**:",
+      "action": "Verify compatibility before upgrading",
+      "prs": []
+    },
+    {
+      "change": "Embedding and `lm_head` LoRA wrapping is now opt-in via `--lora-enable-vocab-modules` (#69354).",
+      "action": "Verify compatibility before upgrading",
+      "prs": [
+        "69354"
+      ]
+    },
+    {
+      "change": "GLM-5.3-Flash multimodal inputs now require the Rust preprocessing path (#67237).",
+      "action": "Verify compatibility before upgrading",
+      "prs": [
+        "67237"
+      ]
+    },
+    {
+      "change": "Explicit `--prefix-match-unit` now fails fast at startup if hits would fall back to whole-block matching (#68934).",
+      "action": "Verify compatibility before upgrading",
+      "prs": [
+        "68934"
+      ]
+    },
+    {
+      "change": "`--monokernel` and `additional_config.decode_backend=\"latency_specialized\"` are unified into one switch, and `mono/envs.py` is removed (#67315, #66184).",
+      "action": "Verify compatibility before upgrading",
+      "prs": [
+        "67315",
+        "66184"
+      ]
+    },
+    {
+      "change": "Rust frontend fails fast at launch for unsupported multimodal models (#68912), refuses unimplemented env-only settings (#70332), rejects non-object function tool parameters (#70089) and media without prompt placeholders (#70319), caps unconfigured modalities at 999 (#52602) and Qwen3-VL videos at 32 (#69864), and removes `VLLM_XPU_FORCE_N_CONTIG_WEIGHT` on XPU (#67864).",
+      "action": "Verify compatibility before upgrading",
+      "prs": [
+        "68912",
+        "70332",
+        "70089",
+        "70319",
+        "52602",
+        "69864",
+        "67864"
+      ]
+    },
+    {
+      "change": "**New defaults**: GLM-5.3-Flash `latency_specialized` on GB300 (#67099) and fused AR+mHC+RMSNorm on Hopper (#69001); copy-engine PP transport over NVLink (#65896); `flashinfer_nvlink_one_sided` all2all on Blackwell/Rubin (#54268); FlashInfer CuTe-DSL unquantized MoE on Hopper (#66749); DeepSelect BF16 prefill indexer ranking on SM100/SM103 (#66352); DiffusionGemma TRTLLM-Gen attention on text-only SM100/SM103 (#62516); grouped top-k DP padding-row masking (#66799); `--renderer-num-workers` defaults to 4 for online serving (#69041); `--enable-scale-out` defaults to `VLLM_SERVER_DEV_MODE` (#66478); `VLLM_RELOAD_MODE=auto` direct weight reload for RL (#68041); Qwen3.5 eager breakable-graph model on ROCm (#66320); UMBP embedded DRAM watermarks 0.99/0.97 (#67944); and lookahead block hashes as the only EAGLE/MTP prefix-cache mode (#66234).",
+      "action": "Verify compatibility before upgrading",
+      "prs": [
+        "67099",
+        "69001",
+        "65896",
+        "54268",
+        "66749",
+        "66352",
+        "62516",
+        "66799",
+        "69041",
+        "66478",
+        "68041",
+        "66320",
+        "67944",
+        "66234"
+      ]
+    }
+  ],
+  "ground_truth_prs": [
+    "66037",
+    "66532",
+    "65685",
+    "66027",
+    "68701",
+    "68296",
+    "68875",
+    "68839",
+    "70300",
+    "67325",
+    "67880",
+    "69028",
+    "69165",
+    "70185",
+    "68198",
+    "58387",
+    "65829",
+    "69127",
+    "66581",
+    "68447",
+    "63114",
+    "69683",
+    "69689",
+    "66497",
+    "68457",
+    "55387",
+    "70075",
+    "71868",
+    "62536",
+    "69442",
+    "63102",
+    "67099",
+    "67104",
+    "69001",
+    "66324",
+    "64061",
+    "62603",
+    "64289",
+    "66812",
+    "66512",
+    "70187",
+    "69735",
+    "70160",
+    "70329",
+    "70750",
+    "65896",
+    "66677",
+    "54268",
+    "67540",
+    "65461",
+    "66644",
+    "70258",
+    "66036",
+    "60321",
+    "61498",
+    "65985",
+    "66051",
+    "66320",
+    "63383",
+    "67844",
+    "65202",
+    "67094",
+    "68827",
+    "65217",
+    "64145",
+    "63483",
+    "60505",
+    "70361",
+    "67335",
+    "61243",
+    "69026",
+    "59209",
+    "61277",
+    "66502",
+    "66805",
+    "66583",
+    "58375",
+    "67539",
+    "68684",
+    "68685",
+    "66529",
+    "66530",
+    "66531",
+    "68766",
+    "67021",
+    "70031",
+    "70077",
+    "68612",
+    "67889",
+    "65994",
+    "65503",
+    "70224",
+    "69211",
+    "69041",
+    "69500",
+    "69636",
+    "69637",
+    "53131",
+    "52794",
+    "68991",
+    "67316",
+    "67314",
+    "69098",
+    "67348",
+    "53473",
+    "68904",
+    "69939",
+    "61430",
+    "68177",
+    "69564",
+    "63830",
+    "67679",
+    "68789",
+    "70133",
+    "67035",
+    "69929",
+    "67632",
+    "70800",
+    "69354",
+    "66688",
+    "69066",
+    "68457",
+    "62536",
+    "68177",
+    "70133",
+    "67035",
+    "69929",
+    "67632",
+    "70800",
+    "69564",
+    "63830",
+    "67679",
+    "68789",
+    "68388",
+    "64965",
+    "69598",
+    "66688",
+    "69066",
+    "69675",
+    "68900",
+    "69354",
+    "67237",
+    "68934",
+    "67315",
+    "66184",
+    "68912",
+    "70332",
+    "70089",
+    "70319",
+    "52602",
+    "69864",
+    "67864",
+    "67099",
+    "69001",
+    "65896",
+    "54268",
+    "66749",
+    "66352",
+    "62516",
+    "66799",
+    "69041",
+    "66478",
+    "68041",
+    "66320",
+    "67944",
+    "66234"
+  ],
+  "ground_truth_benchmarks": [
+    {
+      "category": "Model Support",
+      "claim": "**Kimi K3.1 Pro** is now servable end-to-end across NVIDIA Blackwell and AMD MI355X: TP8 KV cache and attention support (#66037, #66604), NVIDIA specialized decode and AMD TP8 model updates (#66532), ROCm DCP, P/D for packed hybrid caches, and indexer top-k (#65685), CuTe DSL sparse MLA DCP A2A reduce and ShardQ (#66027), and GQA sliding-window DSpark drafts on the specialized drafter (#68701, #68093).",
+      "prs": [
+        "66037",
+        "66604",
+        "66532",
+        "65685",
+        "66027",
+        "68701",
+        "68093"
+      ]
+    },
+    {
+      "category": "Model Support",
+      "claim": "**Tencent HY4 and HY4 Flash**: full text and multimodal serving with Flash hybrid attention, latent MoE, Engram, BF16/FP8/MXFP4 loading, Rust frontend integration, and checkpoint-native DFly speculative decoding (#68296, #68875), plus ROCm MI355X enablement (#68839, #70004), pipeline parallelism and DFly with NIXL/Mooncake P/D (#70300), data-parallel multimodal encoder (#69676), metadata-only EPD inputs (#69426), `fp8_ds_mla` on sliding-window layers (#68365), and Hopper native small-head FlashMLA (+36.5% output tok/s on 4x H20-3e, #68321).",
+      "prs": [
+        "68296",
+        "68875",
+        "68839",
+        "70004",
+        "70300",
+        "69676",
+        "69426",
+        "68365",
+        "68321"
+      ]
+    },
+    {
+      "category": "Model Support",
+      "claim": "**Thinking Machines Inkling 2 Small and Inkling 2 Mini**: 594B-total / 17B-active MoE (up to 1M context, image+text, bundled DSpark drafter) (#67325) and Inkling 2 Mini (`Inkling2LoopForConditionalGeneration`, including variable-loop research checkpoints) (#69028), expanded to Hopper SM90 (#67880, #68761), Ampere and Ada SM80/SM86/SM89 with opt-in FP8 KV cache (#69165, #70581, #69960), Rubin SM107 (#70185), SM120/SM12x small-M GEMMs (#69021, #69168), and batch-sharded sampling (#70342).",
+      "prs": [
+        "67325",
+        "69028",
+        "67880",
+        "68761",
+        "69165",
+        "70581",
+        "69960",
+        "70185",
+        "69021",
+        "69168",
+        "70342"
+      ]
+    },
+    {
+      "category": "Model Support",
+      "claim": "**Qwen**: Qwen4Exp (Qwen3.8-Flash-Next) routed experts on DeepGEMM MegaMoE (+12-16% TP1 prefill throughput, #64315); Blackwell FP8 QSA sparse attention (2.63x decode/verify, 1.37-1.42x prefill, -4.4% median TPOT, #66512, #70187, #70349) and FlashInfer QSA prefill (#69735); `tcgen05` and CuTe DSL fused hyperconnection kernels (#70160, #70329, #70750, #66791); SM100/SM103 skinny GEMM plans for Qwen3/3.5/3.6/3.8 (#69736); DP-shared and NVLink/RDMA-shared FP8 PLE tables (#60390, #68684, #62847); Qwen3.5 fused Gemma add-RMSNorm + dynamic per-token FP8 quant (#67393) and SP+PP (#66866); and Qwen4Exp online `lm_head` quantization (#70214).",
+      "prs": [
+        "64315",
+        "66512",
+        "70187",
+        "70349",
+        "69735",
+        "70160",
+        "70329",
+        "70750",
+        "66791",
+        "69736",
+        "60390",
+        "68684",
+        "62847",
+        "67393",
+        "66866",
+        "70214"
+      ]
+    },
+    {
+      "category": "Model Support",
+      "claim": "**MiniMax-M3 / M3.1, Muse Spark, and Step5**: MiniMax-M3.1-Flash CuTe DSL specialized decode on GB300 (32-33% faster decode step at c=1, #66324), FlashInfer MSA backend for SM90 and SM120/SM121 (#66018), and `BLHNC` layout with NVFP4 KV cache (#66892); Muse Spark online FP8 (`fp8_per_channel`) and NVFP4 (`nvfp4_per_token`) routed experts (#66139, #64552), FP8 KV cache for specialized decode (#67067), and fused DSpark draft norms and Markov sampling (#66764); Step5 opt-in PrimTS attention on Blackwell (#62550, #68129).",
+      "prs": [
+        "66324",
+        "66018",
+        "66892",
+        "66139",
+        "64552",
+        "67067",
+        "66764",
+        "62550",
+        "68129"
+      ]
+    },
+    {
+      "category": "Engine Core",
+      "claim": "**Startup, observability, and structured outputs**: `/health_generate` generation readiness endpoint (#60505, #70361); startup summary table of selected attention, linear, and MoE backends (#67526); multiple structured-output backends on one server under `backend=auto` (#67335); optional GPU timing and workload snapshots in `--enable-logging-iteration-details` (#61690, #61691); encoder cache events (#67030) and `ECTieringConnector` filesystem tiering (-34.4% replay mean TTFT, +25.8% request throughput, #63294); keeping Dynamo/Inductor off non-compiled startup paths (#69520); and JIT warmup for long-prefill FA4 MLA split-KV, DCP A2A, and eager drafters (#65349).",
+      "prs": [
+        "60505",
+        "70361",
+        "67526",
+        "67335",
+        "61690",
+        "61691",
+        "67030",
+        "63294",
+        "69520",
+        "65349"
+      ]
+    },
+    {
+      "category": "Large Scale Serving",
+      "claim": "**HiSparse**: GLM-5.3-Flash support (3.4-4.8x more concurrent long requests, #61243); HY4 Flash (#69026) and QSA (#59209) support; Hopper `FLASHINFER_MLA_SPARSE_SM90` support (#61277); P/D imports promoted into GPU pages (#65888) and Mooncake host-pool imports (#66502); shared per-node host pool under multi-node TP (#68747) and single offloaded indexer copy across TP ranks (4x host memory savings at TP4, #68785); and reusing finished requests' GPU copies before evicting cached prefixes (#68820).",
+      "prs": [
+        "61243",
+        "69026",
+        "59209",
+        "61277",
+        "65888",
+        "66502",
+        "68747",
+        "68785",
+        "68820"
+      ]
+    },
+    {
+      "category": "Hardware & Performance",
+      "claim": "**NVIDIA**: copy-engine zero-SM PP transport on by default over single- and multi-node NVLink (#65896, #66677); `flashinfer_nvlink_one_sided` all2all default on Blackwell and Rubin (+10.5% on Qwen3.5 397B NVFP4, #54268); Hopper SM90 MegaMoE for MXFP4 and block-FP8 via DeepGEMM and FlashInfer MoE-EP (#64061, #62603, #64289, #66812) and default SM90 FlashInfer CuTe-DSL unquantized MoE (#66749); DeepSelect BF16 prefill indexer ranking default on SM100/SM103 (#66352); DiffusionGemma mixed causal/bidirectional TRTLLM-Gen attention default on text-only SM100/SM103 (#62516); fused GDN prefill causal conv1d + post-conv prep (3.0-3.2x kernel at 16-32K, +2.0% E2E prefill, #69135) and faster 16-bit GDN MTP decode (1.3-1.6x kernel, up to +5.3% decode step, #69065); coalesced `TRITON_MLA` decode loads (up to 1.7x kernel, #69029); DP padding-row masking in grouped top-k routing by default (#66799); and Rubin (SM107) NVFP4/MXFP4 `flashinfer_moe_ep_cutedsl` (#65974, #66158) and CUDA 13.5 nightly images (#65765).",
+      "prs": [
+        "65896",
+        "66677",
+        "54268",
+        "64061",
+        "62603",
+        "64289",
+        "66812",
+        "66749",
+        "66352",
+        "62516",
+        "69135",
+        "69065",
+        "69029",
+        "66799",
+        "65974",
+        "66158",
+        "65765"
+      ]
+    },
+    {
+      "category": "Hardware & Performance",
+      "claim": "**AMD ROCm**: ROCm 10.1 + AITER v0.1.30.post2 + MORI v1.2.4 (#62536, #69442); DeepSeek-V4.1-Flash TP8 `--monokernel` on gfx942 (2.16x c=1 / 1.71x c=4 on 8x MI300X, #67540), merged K2+K1 TP8 launches on MI355X (#65461), FlyDSL MXFP8 GEMMs/wo_a (#67377), single-launch HIP Mega-MHC (#65992), AITER MegaMoE with dynamic EPLB (#66644, #70258), and per-tensor FP8 KV cache (#66036); `mxfp4_mla` NoPE KV cache (3.76x capacity vs BF16, #60321); Kimi-K3 vanilla MonoKernel decode (+46.2% c=1 on MI355X, #61498); Muse Spark FlyDSL DSpark draft and Markov sampling monokernels (#65985, #66051) plus Ulysses SP (#67380); MiniMax-M3.1 FP4 TP all-gather (-9 to -33% prefill comm, #67039) and UMBP offloading with mono decode (#68646); Qwen3.5 eager breakable-graph model default (#66320) and fused AITER gluon GDN decode (+2.2-3.1% tok/s, #61428); AITER Triton MXFP8 MoE on gfx942 (#61214) and linear on CDNA4 (#64089); FlyDSL split-KV AITER FA decode/verify (#67133); SDMA copy-engine handoff for PP (`--pp-sdma-handoff`, #65658) and SimpleCPUOffload (#65559); MoRIIO WRITE prefix-cache skipping (1,650 to 130 MB/req on MiniMax-M3.1 1P1D, #65822), PP prefill (#64693), DCP decode (#64722), and EC CPU transport (#63674); and RDNA improvements: `ROCM_RDNA_ATTN` (#63383), RDNA4 Octave KV (#67844), gfx1170/gfx1171 support (#65202), gfx1151 W4A16 decode tile fix (up to +44%, #66133), and gfx11 W4A8 MoE decode (#62480).",
+      "prs": [
+        "62536",
+        "69442",
+        "67540",
+        "65461",
+        "67377",
+        "65992",
+        "66644",
+        "70258",
+        "66036",
+        "60321",
+        "61498",
+        "65985",
+        "66051",
+        "67380",
+        "67039",
+        "68646",
+        "66320",
+        "61428",
+        "61214",
+        "64089",
+        "67133",
+        "65658",
+        "65559",
+        "65822",
+        "64693",
+        "64722",
+        "63674",
+        "63383",
+        "67844",
+        "65202",
+        "66133",
+        "62480"
+      ]
+    },
+    {
+      "category": "Hardware & Performance",
+      "claim": "**Intel XPU**: `vllm-xpu-kernels` 0.1.18 with MoE weight prepacking (#69826); XPU graph mode (`FULL_AND_PIECEWISE`) across 6 recipes (up to 7.9x single-request decode throughput, #69605); eager Qwen3.5 with fused MoE decode (#64687); `modelopt_mxfp8` quantization (#68858); unquantized and MXFP4 MoE LoRA (#62807, #62631); DSpark batch-sharded sequential sampling (#68598); `FLASH_ATTN_MLA` registration (#64255); all-to-all EP backend for batched MoE (#46871); and SYCL sampling masks (#64231).",
+      "prs": [
+        "69826",
+        "69605",
+        "64687",
+        "68858",
+        "62807",
+        "62631",
+        "68598",
+        "64255",
+        "46871",
+        "64231"
+      ]
+    },
+    {
+      "category": "Hardware & Performance",
+      "claim": "**CPU**: AArch64 native top-k and top-p sampling kernels (#62440); split oversized final attention spans (4.67x throughput at 128 remainder, #66855); DeepSeekV3 routing in x86 int4/int8 MoE experts (#69889); startup warmup for remaining MRV2 sampling kernels removing about 1.5 s first-request TTFT spike (#64522); and preserving user-set `KMP_BLOCKTIME` and `KMP_TPAUSE` (#67726).",
+      "prs": [
+        "62440",
+        "66855",
+        "69889",
+        "64522",
+        "67726"
+      ]
+    },
+    {
+      "category": "Quantization",
+      "claim": "**Memory, fusion, and safety**: B12X keeps NVFP4 expert scales CSF-compressed on GPU (-2.57 GiB weights, +18.7% KV cache on RTX PRO 6000 Max-Q, #64753); ROCm fused block-Hadamard rotation inside AITER MXFP4 activation quant (recovering 6-12% throughput, #63272); explicit activation-quantization fallback warnings and `VLLM_STRICT_QUANT_SCHEME` (#59460); and fused SiLU-and-mul + group-128 FP8 quant for CUTLASS block-FP8 linear (#69778).",
+      "prs": [
+        "64753",
+        "63272",
+        "59460",
+        "69778"
+      ]
+    }
+  ]
+}
