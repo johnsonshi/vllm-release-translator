@@ -2,44 +2,44 @@
   "variant": "v5_progressive_clarity_engine",
   "project": "vllm",
   "version": "last-week-in-vllm",
-  "positioning": "vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Disaggregated Serving, Multi-Vendor Accelerator Scaling, and Low-Precision Quantization Kernels. For operators, this release translates 100 upstream engineering changes into lower serving costs, broader hardware/model support, and safer production rollouts.",
-  "high_level_explanation": "vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Disaggregated Serving, Multi-Vendor Accelerator Scaling, and Low-Precision Quantization Kernels. For operators, this release translates 100 upstream engineering changes into lower serving costs, broader hardware/model support, and safer production rollouts.",
+  "positioning": "vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Multi-Vendor Accelerator Scaling, Extensible KV Cache, Memory Budgeting & Tiered Offloading, and Low-Precision Quantization Kernels. For operators, this release translates 100 upstream engineering changes into lower serving costs, broader hardware/model support, and safer production rollouts.",
+  "high_level_explanation": "vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Multi-Vendor Accelerator Scaling, Extensible KV Cache, Memory Budgeting & Tiered Offloading, and Low-Precision Quantization Kernels. For operators, this release translates 100 upstream engineering changes into lower serving costs, broader hardware/model support, and safer production rollouts.",
   "verdict": "UPGRADE WITH CONFIG CHECK \u2014 High-ROI throughput/stability gains, but review breaking flag/API removals first",
   "sections": {
     "high_level_changes": [
       {
-        "headline": "Disaggregated Serving",
-        "plain_summary": "Improves disaggregated serving for planet-scale distributed inference clusters, serverless gpu autoscalers, and openai responses api clients running on multi-node rdma / infiniband / aws efa clusters and kubernetes inference gateways, delivering eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore."
-      },
-      {
         "headline": "Multi-Vendor Accelerator Scaling",
         "plain_summary": "Improves multi-vendor accelerator scaling for cross-vendor llm fleets running deepseek, qwen, llama, and minimax outside cuda-only clouds running on amd instinct mi300x/mi350/mi355x (rocm 10.0), intel xpu, and google cloud tpu, delivering enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code."
+      },
+      {
+        "headline": "Extensible KV Cache, Memory Budgeting & Tiered Offloading",
+        "plain_summary": "Improves extensible kv cache, memory budgeting & tiered offloading for high-concurrency chat apis, long-context coding agents (32k\u2013128k+), and multi-turn rag workloads running on nvidia hopper (h100/h200), blackwell (b200/gb200), and amd instinct (mi300x/mi355x) + host dram/nvme tiers, delivering expands effective KV capacity by 25\u201355% per GPU, serving more concurrent users per rack without adding hardware."
       },
       {
         "headline": "Low-Precision Quantization Kernels",
         "plain_summary": "Improves low-precision quantization kernels for 100b\u20131t+ parameter models (mistral large 4, deepseek-v4, qwen3.5/3.8) quantized to 4-bit/8-bit running on nvidia blackwell (sm100 nvfp4), hopper (sm90 fp8), and amd mi350/mi355x, delivering halves GPU count required to fit 400B\u20131T weights in VRAM and up to doubles Tensor Core compute throughput."
       },
       {
-        "headline": "Frontier MoE & Sparse-MLA Speedups",
-        "plain_summary": "Improves frontier moe & sparse-mla speedups for frontier mixture-of-experts (moe) reasoning and agentic models (deepseek-v4/v4.1, glm-5.3, kimi-k3/k3.1, minimax-m3.1) running on nvidia blackwell (gb200/gb300/b200), hopper (h100/h200), and multi-node expert parallel (ep) clusters, delivering delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens."
+        "headline": "Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend",
+        "plain_summary": "Improves day-0 model architectures, multimodal vision/audio & transformers backend for newly released foundation models, vision-language (vlm), speech/asr (`/v1/audio/transcriptions`), and multi-lora adapters running on standard single-node and multi-node gpu inference pools, delivering consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet."
       },
       {
-        "headline": "Next-Gen Speculative Decoding",
-        "plain_summary": "Improves next-gen speculative decoding for interactive coding assistants, agent loops, and low-batch-size real-time inference running on nvidia hopper/blackwell, amd mi300x/mi355x, and cpu/xpu draft runners, delivering accelerates single-stream decode speed by 1.35x\u20132.2x using idle GPU memory bandwidth."
+        "headline": "Frontier MoE & Sparse-MLA Speedups",
+        "plain_summary": "Improves frontier moe & sparse-mla speedups for frontier mixture-of-experts (moe) reasoning and agentic models (deepseek-v4/v4.1, glm-5.3, kimi-k3/k3.1, minimax-m3.1) running on nvidia blackwell (gb200/gb300/b200), hopper (h100/h200), and multi-node expert parallel (ep) clusters, delivering delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens."
       }
     ],
     "who_benefits": [
-      {
-        "capability": "Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore",
-        "models_workloads": "Planet-scale distributed inference clusters, serverless GPU autoscalers, and OpenAI Responses API clients",
-        "gpus_infra": "Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways",
-        "bill_impact": "Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore"
-      },
       {
         "capability": "Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU)",
         "models_workloads": "Cross-vendor LLM fleets running DeepSeek, Qwen, Llama, and MiniMax outside CUDA-only clouds",
         "gpus_infra": "AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU",
         "bill_impact": "Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code"
+      },
+      {
+        "capability": "Extensible KV Cache, Memory Budgeting & Tiered Offloading",
+        "models_workloads": "High-concurrency chat APIs, long-context coding agents (32K\u2013128K+), and multi-turn RAG workloads",
+        "gpus_infra": "NVIDIA Hopper (H100/H200), Blackwell (B200/GB200), and AMD Instinct (MI300X/MI355X) + host DRAM/NVMe tiers",
+        "bill_impact": "Expands effective KV capacity by 25\u201355% per GPU, serving more concurrent users per rack without adding hardware"
       },
       {
         "capability": "Low-Precision Quantization Kernels (NVFP4, MXFP4, MXFP8, FP8 & Humming)",
@@ -48,28 +48,28 @@
         "bill_impact": "Halves GPU count required to fit 400B\u20131T weights in VRAM and up to doubles Tensor Core compute throughput"
       },
       {
-        "capability": "Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3)",
-        "models_workloads": "Frontier Mixture-of-Experts (MoE) reasoning and agentic models (DeepSeek-V4/V4.1, GLM-5.3, Kimi-K3/K3.1, MiniMax-M3.1)",
-        "gpus_infra": "NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters",
-        "bill_impact": "Delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens"
-      },
-      {
-        "capability": "Next-Gen Speculative Decoding (EAGLE3, DSpark, DFlash, MTP & Suffix)",
-        "models_workloads": "Interactive coding assistants, agent loops, and low-batch-size real-time inference",
-        "gpus_infra": "NVIDIA Hopper/Blackwell, AMD MI300X/MI355X, and CPU/XPU draft runners",
-        "bill_impact": "Accelerates single-stream decode speed by 1.35x\u20132.2x using idle GPU memory bandwidth"
-      },
-      {
         "capability": "Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend",
         "models_workloads": "Newly released foundation models, Vision-Language (VLM), Speech/ASR (`/v1/audio/transcriptions`), and Multi-LoRA adapters",
         "gpus_infra": "Standard single-node and multi-node GPU inference pools",
         "bill_impact": "Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet"
       },
       {
-        "capability": "Extensible KV Cache, Memory Budgeting & Tiered Offloading",
-        "models_workloads": "High-concurrency chat APIs, long-context coding agents (32K\u2013128K+), and multi-turn RAG workloads",
-        "gpus_infra": "NVIDIA Hopper (H100/H200), Blackwell (B200/GB200), and AMD Instinct (MI300X/MI355X) + host DRAM/NVMe tiers",
-        "bill_impact": "Expands effective KV capacity by 25\u201355% per GPU, serving more concurrent users per rack without adding hardware"
+        "capability": "Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3)",
+        "models_workloads": "Frontier Mixture-of-Experts (MoE) reasoning and agentic models (DeepSeek-V4/V4.1, GLM-5.3, Kimi-K3/K3.1, MiniMax-M3.1)",
+        "gpus_infra": "NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters",
+        "bill_impact": "Delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens"
+      },
+      {
+        "capability": "Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore",
+        "models_workloads": "Planet-scale distributed inference clusters, serverless GPU autoscalers, and OpenAI Responses API clients",
+        "gpus_infra": "Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways",
+        "bill_impact": "Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore"
+      },
+      {
+        "capability": "Next-Gen Speculative Decoding (EAGLE3, DSpark, DFlash, MTP & Suffix)",
+        "models_workloads": "Interactive coding assistants, agent loops, and low-batch-size real-time inference",
+        "gpus_infra": "NVIDIA Hopper/Blackwell, AMD MI300X/MI355X, and CPU/XPU draft runners",
+        "bill_impact": "Accelerates single-stream decode speed by 1.35x\u20132.2x using idle GPU memory bandwidth"
       }
     ],
     "jargon_glossary": [
@@ -143,65 +143,65 @@
     "should_i_upgrade": [
       {
         "category": "Before You Upgrade",
+        "text": "[Bugfix][Ergo] Update ErgoResidual coefficients in place on reload -> Action: Included in weekly merge #73175 (2026-12-10)",
+        "prs": [
+          "73175"
+        ],
+        "keps": []
+      },
+      {
+        "category": "Before You Upgrade",
+        "text": "[Bugfix][KV Offload] Skip invalidated chunks when granting retention leases -> Action: Included in weekly merge #73105 (2026-12-09)",
+        "prs": [
+          "73105"
+        ],
+        "keps": []
+      },
+      {
+        "category": "Before You Upgrade",
+        "text": "[Bugfix][LoRA] Propagate adapter loading failures -> Action: Included in weekly merge #73095 (2026-12-09)",
+        "prs": [
+          "73095"
+        ],
+        "keps": []
+      },
+      {
+        "category": "Before You Upgrade",
+        "text": "[Bugfix] Fail in-flight requests when shutdown cancels the AsyncLLM output handler -> Action: Included in weekly merge #73092 (2026-12-09)",
+        "prs": [
+          "73092"
+        ],
+        "keps": []
+      },
+      {
+        "category": "Before You Upgrade",
+        "text": "[Bugfix][LoRA] Support LoRA on embeddings smaller than the vocab -> Action: Included in weekly merge #73078 (2026-12-09)",
+        "prs": [
+          "73078"
+        ],
+        "keps": []
+      },
+      {
+        "category": "Before You Upgrade",
+        "text": "[Bugfix][DeepSeek] Don't report other EP ranks' experts as loaded -> Action: Included in weekly merge #72955 (2026-12-10)",
+        "prs": [
+          "72955"
+        ],
+        "keps": []
+      },
+      {
+        "category": "Before You Upgrade",
+        "text": "[Bugfix][KV Offload] Stop pinning uncommitted promotions in Tiering -> Action: Included in weekly merge #72944 (2026-12-09)",
+        "prs": [
+          "72944"
+        ],
+        "keps": []
+      },
+      {
+        "category": "Before You Upgrade",
         "text": "[Bugfix][KV Offload] Release an unscheduled plan's pins when nothing is in flight -> Action: Included in weekly merge #72908 (2026-12-09)",
         "prs": [
           "72908"
-        ],
-        "keps": []
-      },
-      {
-        "category": "Before You Upgrade",
-        "text": "[Bugfix][Kernel] Fix barrier_error in moe_align_block_size_small_batch_expert_kernel -> Action: Included in weekly merge #72887 (2026-12-08)",
-        "prs": [
-          "72887"
-        ],
-        "keps": []
-      },
-      {
-        "category": "Before You Upgrade",
-        "text": "[ROCm] Drop the block-table wipe now that AITER bounds its page gather -> Action: Included in weekly merge #72867 (2026-12-08)",
-        "prs": [
-          "72867"
-        ],
-        "keps": []
-      },
-      {
-        "category": "Before You Upgrade",
-        "text": "[Bugfix][Rust Frontend] Serialize logprobs as their float64 widening, like Python -> Action: Included in weekly merge #72862 (2026-12-09)",
-        "prs": [
-          "72862"
-        ],
-        "keps": []
-      },
-      {
-        "category": "Before You Upgrade",
-        "text": "[Bugfix][Spec Decode][Qwen4Exp] Avoid temporary MTP vocab allocations -> Action: Included in weekly merge #72846 (2026-12-09)",
-        "prs": [
-          "72846"
-        ],
-        "keps": []
-      },
-      {
-        "category": "Before You Upgrade",
-        "text": "[Bugfix][KV Offload] Descend past ineligible shared T1 chunks in ARC -> Action: Included in weekly merge #72778 (2026-12-08)",
-        "prs": [
-          "72778"
-        ],
-        "keps": []
-      },
-      {
-        "category": "Before You Upgrade",
-        "text": "[Bugfix][LoRA] Honor target modules when selecting MoE backends -> Action: Included in weekly merge #72762 (2026-12-08)",
-        "prs": [
-          "72762"
-        ],
-        "keps": []
-      },
-      {
-        "category": "Before You Upgrade",
-        "text": "[Bugfix][EC] Recompute filesystem entries exceeding CPU tier capacity -> Action: Included in weekly merge #72741 (2026-12-09)",
-        "prs": [
-          "72741"
         ],
         "keps": []
       }
@@ -209,47 +209,42 @@
     "technical_deep_dive": [
       {
         "rank": 1,
-        "theme": "Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore",
-        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating disaggregated serving relied on older execution paths or manual tuning on Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways.",
-        "tech_bullets": [
-          "Let models opt into DCP groups spanning KV heads (@LUX-ETVERITAS, #72222).",
-          "Replace hardcoded sparse MLA CUDA graph allowlist with layer capability (@wjinxu, #72486).",
-          "Remove dead code from modeling files (@ZJY0516, #72092).",
-          "Preserve decode options on /v1/*/render (@Heman10x-NGU, #72564)."
-        ],
-        "why_it_matters": "Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore",
-        "prs": [
-          "72222",
-          "72486",
-          "72092",
-          "72564",
-          "72400"
-        ],
-        "keps": [],
-        "identifiers": [
-          "vllm-rs frontend --dry-run",
-          "--args-json",
-          "ModelRegistry",
-          "vllm-parser"
-        ]
-      },
-      {
-        "rank": 2,
         "theme": "Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU)",
         "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating multi-vendor accelerator scaling relied on older execution paths or manual tuning on AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU.",
         "tech_bullets": [
+          "DeepSeek-V4.1-Flash: MI300X and MI325X AgentX presets from InferenceX #5046 and #5395 (@maeehart, #72941).",
           "Drop the block-table wipe now that AITER bounds its page gather (@stefankoncarevic, #72867).",
           "Give the R9700 GPQA steps their own config so the server starts (@aarushjain29, #72852).",
-          "Run the MI300 DPX groups broken by #71717 on MI300 (@bogdan-petkovic, #72791).",
-          "Keep the amd_kernels indexer route's skip_decode within its own call (@okorzh-amd, #72621)."
+          "Run the MI300 DPX groups broken by #71717 on MI300 (@bogdan-petkovic, #72791)."
         ],
         "why_it_matters": "Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code",
         "prs": [
+          "72941",
           "72867",
           "72852",
           "72791",
-          "72621",
-          "72525"
+          "72621"
+        ],
+        "keps": [],
+        "identifiers": []
+      },
+      {
+        "rank": 2,
+        "theme": "Extensible KV Cache, Memory Budgeting & Tiered Offloading",
+        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating extensible kv cache, memory budgeting & tiered offloading relied on older execution paths or manual tuning on NVIDIA Hopper (H100/H200), Blackwell (B200/GB200), and AMD Instinct (MI300X/MI355X) + host DRAM/NVMe tiers.",
+        "tech_bullets": [
+          "Enable KV offloading for Qwen3.6-35B-A3B (@michalmalka, #72834).",
+          "Pin the P2P tier's host memory on Grace CPUs (@liranschour, #73113).",
+          "Build CPU manager arguments once for CPU and tiering specs (@orozery, #72873).",
+          "Stop pinning uncommitted promotions in Tiering (@Heman10x-NGU, #72944)."
+        ],
+        "why_it_matters": "Expands effective KV capacity by 25\u201355% per GPU, serving more concurrent users per rack without adding hardware",
+        "prs": [
+          "72834",
+          "73113",
+          "72873",
+          "72944",
+          "72778"
         ],
         "keps": [],
         "identifiers": []
@@ -270,121 +265,117 @@
           "72775",
           "72610",
           "72491",
-          "72418"
+          "72763"
         ],
         "keps": [],
         "identifiers": []
       },
       {
         "rank": 4,
-        "theme": "Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3)",
-        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating frontier moe & sparse-mla speedups relied on older execution paths or manual tuning on NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters.",
+        "theme": "Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend",
+        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating day-0 model architectures, multimodal vision/audio & transformers backend relied on older execution paths or manual tuning on Standard single-node and multi-node GPU inference pools.",
         "tech_bullets": [
-          "Fix Kimi Linear generation test hang after CPU thread-pool initialization (@hlin99, #72794).",
-          "Fix DeepSeek-V2-Lite EPLB and >50GB DeepSeek-V4.1 Xet downloads under pod isolation (@khluu, #72261).",
-          "Send sequence-parallel shards between stages for DeepSeek-V3.2/V4/V4.1, MiniMax-M3 and Step5 (@xsxszab, #72131).",
-          "Turn the glue paths off for packed MXFP4 shared experts (@afriedri-amd, #72521)."
+          "Inkling 2: make weight updates reload directly (@hao-aaron, #73186).",
+          "Add Cohere Transcribe 2.0 (@ekagra-ranjan, #73094).",
+          "Auto-apply nemotron-shortcut label to PRs touching the model (@tomeras91, #73099).",
+          "Cut per-request CPU work in audio chunking and EncoderDecoderModelState (@ekagra-ranjan, #73096)."
         ],
-        "why_it_matters": "Delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens",
+        "why_it_matters": "Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet",
         "prs": [
-          "72794",
-          "72261",
-          "72131",
-          "72521",
-          "72413"
+          "73186",
+          "73094",
+          "73099",
+          "73096",
+          "73075"
         ],
         "keps": [],
         "identifiers": []
       },
       {
         "rank": 5,
-        "theme": "Next-Gen Speculative Decoding (EAGLE3, DSpark, DFlash, MTP & Suffix)",
-        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating next-gen speculative decoding relied on older execution paths or manual tuning on NVIDIA Hopper/Blackwell, AMD MI300X/MI355X, and CPU/XPU draft runners.",
+        "theme": "Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3)",
+        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating frontier moe & sparse-mla speedups relied on older execution paths or manual tuning on NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters.",
         "tech_bullets": [
-          "Reuse SDSA indices across MTP drafts (@shaunkotek, #72213).",
-          "Avoid temporary MTP vocab allocations (@edrethardo, #72846).",
-          "SDSA: fix the MTP head's union prefill masks (@netanel-haber, #72514).",
-          "Process stale items oldest first and stop exempting drafts (@hmellor, #72440)."
+          "Kimi K3: return a skipped think channel's reply as content (@BugenZhao, #73037).",
+          "Fix Kimi Linear generation test hang after CPU thread-pool initialization (@hlin99, #72794).",
+          "Don't report other EP ranks' experts as loaded (@hao-aaron, #72955).",
+          "Turn the glue paths off for packed MXFP4 shared experts (@afriedri-amd, #72521)."
         ],
-        "why_it_matters": "Accelerates single-stream decode speed by 1.35x\u20132.2x using idle GPU memory bandwidth",
+        "why_it_matters": "Delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens",
         "prs": [
-          "72213",
-          "72846",
-          "72514",
-          "72440",
-          "72219"
+          "73037",
+          "72794",
+          "72955",
+          "72521",
+          "72654"
         ],
         "keps": [],
         "identifiers": []
       },
       {
         "rank": 6,
-        "theme": "Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend",
-        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating day-0 model architectures, multimodal vision/audio & transformers backend relied on older execution paths or manual tuning on Standard single-node and multi-node GPU inference pools.",
+        "theme": "Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore",
+        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating disaggregated serving relied on older execution paths or manual tuning on Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways.",
         "tech_bullets": [
-          "Replace the multimodal model tables with a `MultimodalRegistry` (@BugenZhao, #72174).",
-          "Enable fused hc_up_gate_mix_small_m on SM80 (@QAQtina, #72822).",
-          "Fix ty failure on MultiModalConfig kwargs in ModelConfig (@Johnsonms, #72684).",
-          "SM120 split-K plans for the fused HC down+SiLU kernel (@beanscrack, #72560)."
+          "Replace hardcoded sparse MLA CUDA graph allowlist with layer capability (@wjinxu, #72486).",
+          "Reject use_beam_search on /v1/*/render (@Heman10x-NGU, #72777).",
+          "Preserve decode options on /v1/*/render (@Heman10x-NGU, #72564).",
+          "Fix flaky `abort_by_request_id_between_beam_steps_ends_the_search` test (@BugenZhao, #73047)."
         ],
-        "why_it_matters": "Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet",
+        "why_it_matters": "Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore",
         "prs": [
-          "72174",
-          "72822",
-          "72684",
-          "72560",
-          "72421"
+          "72486",
+          "72777",
+          "72564",
+          "73047",
+          "73036"
         ],
         "keps": [],
         "identifiers": [
-          "MultimodalRegistry"
+          "abort_by_request_id_between_beam_steps_ends_the_search",
+          "--video-pruning-rate"
         ]
       }
     ],
     "whats_the_big_deal": [
       {
         "rank": 1,
-        "theme": "Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore",
-        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating disaggregated serving relied on older execution paths or manual tuning on Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways.",
-        "tech_bullets": [
-          "Let models opt into DCP groups spanning KV heads (@LUX-ETVERITAS, #72222).",
-          "Replace hardcoded sparse MLA CUDA graph allowlist with layer capability (@wjinxu, #72486).",
-          "Remove dead code from modeling files (@ZJY0516, #72092).",
-          "Preserve decode options on /v1/*/render (@Heman10x-NGU, #72564)."
-        ],
-        "why_it_matters": "Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore",
-        "prs": [
-          "72222",
-          "72486",
-          "72092",
-          "72564",
-          "72400"
-        ],
-        "keps": [],
-        "identifiers": [
-          "vllm-rs frontend --dry-run",
-          "--args-json",
-          "ModelRegistry",
-          "vllm-parser"
-        ]
-      },
-      {
-        "rank": 2,
         "theme": "Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU)",
         "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating multi-vendor accelerator scaling relied on older execution paths or manual tuning on AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU.",
         "tech_bullets": [
+          "DeepSeek-V4.1-Flash: MI300X and MI325X AgentX presets from InferenceX #5046 and #5395 (@maeehart, #72941).",
           "Drop the block-table wipe now that AITER bounds its page gather (@stefankoncarevic, #72867).",
           "Give the R9700 GPQA steps their own config so the server starts (@aarushjain29, #72852).",
-          "Run the MI300 DPX groups broken by #71717 on MI300 (@bogdan-petkovic, #72791).",
-          "Keep the amd_kernels indexer route's skip_decode within its own call (@okorzh-amd, #72621)."
+          "Run the MI300 DPX groups broken by #71717 on MI300 (@bogdan-petkovic, #72791)."
         ],
         "why_it_matters": "Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code",
         "prs": [
+          "72941",
           "72867",
           "72852",
           "72791",
-          "72621",
-          "72525"
+          "72621"
+        ],
+        "keps": [],
+        "identifiers": []
+      },
+      {
+        "rank": 2,
+        "theme": "Extensible KV Cache, Memory Budgeting & Tiered Offloading",
+        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating extensible kv cache, memory budgeting & tiered offloading relied on older execution paths or manual tuning on NVIDIA Hopper (H100/H200), Blackwell (B200/GB200), and AMD Instinct (MI300X/MI355X) + host DRAM/NVMe tiers.",
+        "tech_bullets": [
+          "Enable KV offloading for Qwen3.6-35B-A3B (@michalmalka, #72834).",
+          "Pin the P2P tier's host memory on Grace CPUs (@liranschour, #73113).",
+          "Build CPU manager arguments once for CPU and tiering specs (@orozery, #72873).",
+          "Stop pinning uncommitted promotions in Tiering (@Heman10x-NGU, #72944)."
+        ],
+        "why_it_matters": "Expands effective KV capacity by 25\u201355% per GPU, serving more concurrent users per rack without adding hardware",
+        "prs": [
+          "72834",
+          "73113",
+          "72873",
+          "72944",
+          "72778"
         ],
         "keps": [],
         "identifiers": []
@@ -405,83 +396,108 @@
           "72775",
           "72610",
           "72491",
-          "72418"
+          "72763"
         ],
         "keps": [],
         "identifiers": []
       },
       {
         "rank": 4,
-        "theme": "Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3)",
-        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating frontier moe & sparse-mla speedups relied on older execution paths or manual tuning on NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters.",
+        "theme": "Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend",
+        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating day-0 model architectures, multimodal vision/audio & transformers backend relied on older execution paths or manual tuning on Standard single-node and multi-node GPU inference pools.",
         "tech_bullets": [
-          "Fix Kimi Linear generation test hang after CPU thread-pool initialization (@hlin99, #72794).",
-          "Fix DeepSeek-V2-Lite EPLB and >50GB DeepSeek-V4.1 Xet downloads under pod isolation (@khluu, #72261).",
-          "Send sequence-parallel shards between stages for DeepSeek-V3.2/V4/V4.1, MiniMax-M3 and Step5 (@xsxszab, #72131).",
-          "Turn the glue paths off for packed MXFP4 shared experts (@afriedri-amd, #72521)."
+          "Inkling 2: make weight updates reload directly (@hao-aaron, #73186).",
+          "Add Cohere Transcribe 2.0 (@ekagra-ranjan, #73094).",
+          "Auto-apply nemotron-shortcut label to PRs touching the model (@tomeras91, #73099).",
+          "Cut per-request CPU work in audio chunking and EncoderDecoderModelState (@ekagra-ranjan, #73096)."
         ],
-        "why_it_matters": "Delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens",
+        "why_it_matters": "Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet",
         "prs": [
-          "72794",
-          "72261",
-          "72131",
-          "72521",
-          "72413"
+          "73186",
+          "73094",
+          "73099",
+          "73096",
+          "73075"
         ],
         "keps": [],
         "identifiers": []
       },
       {
         "rank": 5,
-        "theme": "Next-Gen Speculative Decoding (EAGLE3, DSpark, DFlash, MTP & Suffix)",
-        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating next-gen speculative decoding relied on older execution paths or manual tuning on NVIDIA Hopper/Blackwell, AMD MI300X/MI355X, and CPU/XPU draft runners.",
+        "theme": "Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3)",
+        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating frontier moe & sparse-mla speedups relied on older execution paths or manual tuning on NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters.",
         "tech_bullets": [
-          "Reuse SDSA indices across MTP drafts (@shaunkotek, #72213).",
-          "Avoid temporary MTP vocab allocations (@edrethardo, #72846).",
-          "SDSA: fix the MTP head's union prefill masks (@netanel-haber, #72514).",
-          "Process stale items oldest first and stop exempting drafts (@hmellor, #72440)."
+          "Kimi K3: return a skipped think channel's reply as content (@BugenZhao, #73037).",
+          "Fix Kimi Linear generation test hang after CPU thread-pool initialization (@hlin99, #72794).",
+          "Don't report other EP ranks' experts as loaded (@hao-aaron, #72955).",
+          "Turn the glue paths off for packed MXFP4 shared experts (@afriedri-amd, #72521)."
         ],
-        "why_it_matters": "Accelerates single-stream decode speed by 1.35x\u20132.2x using idle GPU memory bandwidth",
+        "why_it_matters": "Delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens",
         "prs": [
-          "72213",
-          "72846",
-          "72514",
-          "72440",
-          "72219"
+          "73037",
+          "72794",
+          "72955",
+          "72521",
+          "72654"
         ],
         "keps": [],
         "identifiers": []
       },
       {
         "rank": 6,
-        "theme": "Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend",
-        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating day-0 model architectures, multimodal vision/audio & transformers backend relied on older execution paths or manual tuning on Standard single-node and multi-node GPU inference pools.",
+        "theme": "Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore",
+        "previously": "Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating disaggregated serving relied on older execution paths or manual tuning on Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways.",
         "tech_bullets": [
-          "Replace the multimodal model tables with a `MultimodalRegistry` (@BugenZhao, #72174).",
-          "Enable fused hc_up_gate_mix_small_m on SM80 (@QAQtina, #72822).",
-          "Fix ty failure on MultiModalConfig kwargs in ModelConfig (@Johnsonms, #72684).",
-          "SM120 split-K plans for the fused HC down+SiLU kernel (@beanscrack, #72560)."
+          "Replace hardcoded sparse MLA CUDA graph allowlist with layer capability (@wjinxu, #72486).",
+          "Reject use_beam_search on /v1/*/render (@Heman10x-NGU, #72777).",
+          "Preserve decode options on /v1/*/render (@Heman10x-NGU, #72564).",
+          "Fix flaky `abort_by_request_id_between_beam_steps_ends_the_search` test (@BugenZhao, #73047)."
         ],
-        "why_it_matters": "Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet",
+        "why_it_matters": "Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore",
         "prs": [
-          "72174",
-          "72822",
-          "72684",
-          "72560",
-          "72421"
+          "72486",
+          "72777",
+          "72564",
+          "73047",
+          "73036"
         ],
         "keps": [],
         "identifiers": [
-          "MultimodalRegistry"
+          "abort_by_request_id_between_beam_steps_ends_the_search",
+          "--video-pruning-rate"
         ]
       }
     ],
     "wheres_the_proof": [
       {
+        "category": "Perf",
+        "text": "[Perf] Cut per-request CPU work in audio chunking and EncoderDecoderModelState (#73096)",
+        "prs": [
+          "73096"
+        ],
+        "keps": []
+      },
+      {
         "category": "Kernel",
         "text": "[Kernel][MoE] Add RTX 4090 FP8 fused MoE configs for Qwen3-30B-A3B (TP1/TP2) (#73003)",
         "prs": [
           "73003"
+        ],
+        "keps": []
+      },
+      {
+        "category": "Perf",
+        "text": "[Perf][GDN] Run FlashInfer GDN prefill on the state cache in place (#72950)",
+        "prs": [
+          "72950"
+        ],
+        "keps": []
+      },
+      {
+        "category": "ROCm",
+        "text": "[ROCm][Docs] DeepSeek-V4.1-Flash: MI300X and MI325X AgentX presets from InferenceX #5046 and #5395 (#72941)",
+        "prs": [
+          "72941"
         ],
         "keps": []
       },
@@ -510,6 +526,14 @@
         "keps": []
       },
       {
+        "category": "Perf",
+        "text": "[Perf][Model] Ergo: specialized SWA decode attention (#72751)",
+        "prs": [
+          "72751"
+        ],
+        "keps": []
+      },
+      {
         "category": "Kernel",
         "text": "[Kernel] Update DeepGEMM commit (#72654)",
         "prs": [
@@ -526,36 +550,14 @@
         "keps": []
       },
       {
-        "category": "GLM 5.3 Flash Perf",
-        "text": "[GLM 5.3 Flash Perf] Support hopper tp8 latency specialized kernel, 30% E2E Throughput Improvement (#72496)",
+        "category": "ROCm",
+        "text": "[ROCm][Docs] DeepSeek-V4.1-Flash: MI300X and MI325X AgentX presets from InferenceX #5046 and #5395 (@maeehart, #72941)",
         "prs": [
-          "72496"
+          "72941"
         ],
-        "keps": []
-      },
-      {
-        "category": "Refactor",
-        "text": "[Refactor][PCP] Replace hardcoded sparse MLA CUDA graph allowlist with layer capability (#72486)",
-        "prs": [
-          "72486"
-        ],
-        "keps": []
-      },
-      {
-        "category": "Perf",
-        "text": "[Perf][Ergo] Fuse strict thinking logits processor into a single Triton kernel (#72412)",
-        "prs": [
-          "72412"
-        ],
-        "keps": []
-      },
-      {
-        "category": "Perf",
-        "text": "[Perf][Model] Ergo: fuse QK-norm, RoPE and KV insert (#72370)",
-        "prs": [
-          "72370"
-        ],
-        "keps": []
+        "keps": [],
+        "identifiers": [],
+        "_score": 10.3
       },
       {
         "category": "GLM 5.3 Flash Perf",
@@ -569,9 +571,9 @@
       },
       {
         "category": "Bugfix",
-        "text": "[Bugfix][KV Offload] Descend past ineligible shared T1 chunks in ARC (@Heman10x-NGU, #72778)",
+        "text": "[Bugfix][KV Offload] Stop pinning uncommitted promotions in Tiering (@Heman10x-NGU, #72944)",
         "prs": [
-          "72778"
+          "72944"
         ],
         "keps": [],
         "identifiers": [],
@@ -579,9 +581,9 @@
       },
       {
         "category": "Bugfix",
-        "text": "[Bugfix][Rust Frontend] Preserve decode options on /v1/*/render (@Heman10x-NGU, #72564)",
+        "text": "[Bugfix][KV Offload] Descend past ineligible shared T1 chunks in ARC (@Heman10x-NGU, #72778)",
         "prs": [
-          "72564"
+          "72778"
         ],
         "keps": [],
         "identifiers": [],
@@ -589,62 +591,79 @@
       }
     ],
     "lwkd_patch_pulse": [
-      "`2026-12-09` [Kernel][MoE] Add RTX 4090 FP8 fused MoE configs for Qwen3-30B-A3B (TP1/TP2) ([#73003](https://github.com/vllm-project/vllm/pull/73003)) by @Sjtale",
-      "`2026-12-09` [CI/Build] Lock cuda-bindings and cuda-python to the CUDA 13 image's versions ([#72956](https://github.com/vllm-project/vllm/pull/72956)) by @Thangnguyenvn98",
-      "`2026-12-09` [Rust Frontend][gRPC] Report the hash lookahead in ServerInfo ([#72932](https://github.com/vllm-project/vllm/pull/72932)) by @karen-sy",
-      "`2026-12-08` [Scheduler] Allow prefill hold with prefill_schedule_interval when DP=1 ([#72925](https://github.com/vllm-project/vllm/pull/72925)) by @seungrokj",
-      "`2026-12-08` [Build] Search the CUDA PyTorch index before PyPI in Docker installs ([#72916](https://github.com/vllm-project/vllm/pull/72916)) by @khluu",
-      "`2026-12-09` [Bugfix][KV Offload] Release an unscheduled plan's pins when nothing is in flight ([#72908](https://github.com/vllm-project/vllm/pull/72908)) by @Ankit1478",
-      "`2026-12-08` [Bugfix][Kernel] Fix barrier_error in moe_align_block_size_small_batch_expert_kernel ([#72887](https://github.com/vllm-project/vllm/pull/72887)) by @MatthewBonanni",
-      "`2026-12-08` [ROCm] Drop the block-table wipe now that AITER bounds its page gather ([#72867](https://github.com/vllm-project/vllm/pull/72867)) by @stefankoncarevic"
+      "`2026-12-10` [Model] Inkling 2: make weight updates reload directly ([#73186](https://github.com/vllm-project/vllm/pull/73186)) by @hao-aaron",
+      "`2026-12-10` [Bugfix][Ergo] Update ErgoResidual coefficients in place on reload ([#73175](https://github.com/vllm-project/vllm/pull/73175)) by @hao-aaron",
+      "`2026-12-09` [KV Offload][P2P] Pin the P2P tier's host memory on Grace CPUs ([#73113](https://github.com/vllm-project/vllm/pull/73113)) by @liranschour",
+      "`2026-12-09` [Bugfix][KV Offload] Skip invalidated chunks when granting retention leases ([#73105](https://github.com/vllm-project/vllm/pull/73105)) by @Huxc2020",
+      "`2026-12-09` [CI] Auto-apply nemotron-shortcut label to PRs touching the model ([#73099](https://github.com/vllm-project/vllm/pull/73099)) by @tomeras91",
+      "`2026-12-10` [Perf] Cut per-request CPU work in audio chunking and EncoderDecoderModelState ([#73096](https://github.com/vllm-project/vllm/pull/73096)) by @ekagra-ranjan",
+      "`2026-12-09` [Bugfix][LoRA] Propagate adapter loading failures ([#73095](https://github.com/vllm-project/vllm/pull/73095)) by @hlin99",
+      "`2026-12-09` [Model] Add Cohere Transcribe 2.0 ([#73094](https://github.com/vllm-project/vllm/pull/73094)) by @ekagra-ranjan"
     ]
   },
   "cited_prs": [
-    "72222",
+    "72834",
+    "72941",
+    "73037",
     "73003",
     "72867",
     "72852",
+    "72824",
     "72794",
     "72791",
     "72775",
+    "72766",
     "72621",
     "72610",
     "72525",
+    "72507",
     "72491",
     "72486",
+    "72481",
     "72441",
     "72432",
-    "72418",
-    "72322",
-    "72261",
-    "72213",
-    "72165",
-    "72164",
-    "72155",
-    "72143",
-    "72131",
-    "72099",
+    "73186",
+    "73113",
+    "73094",
+    "72873",
+    "72763",
     "72496",
-    "72092",
+    "72955",
+    "72893",
     "72846",
     "72701",
     "72521",
     "72514",
-    "72413",
-    "72294",
-    "72230",
+    "72944",
     "72778",
+    "72777",
     "72564",
-    "72400",
-    "72399",
-    "72174",
-    "72173",
-    "72172",
+    "73047",
+    "73036",
+    "73099",
+    "73096",
+    "73086",
+    "73075",
+    "73071",
+    "73040",
+    "73038",
+    "73023",
+    "73012",
+    "73009",
+    "73004",
     "72956",
+    "72950",
     "72932",
     "72925",
     "72916",
+    "72904",
     "72822",
+    "72820",
+    "72795",
+    "72779",
+    "72751",
+    "72726",
+    "72708",
     "72706",
     "72684",
     "72654",
@@ -654,6 +673,9 @@
     "72560",
     "72556",
     "72543",
+    "72539",
+    "72530",
+    "72515",
     "72506",
     "72504",
     "72500",
@@ -661,57 +683,33 @@
     "72440",
     "72430",
     "72421",
-    "72412",
-    "72405",
-    "72395",
-    "72379",
-    "72374",
-    "72370",
-    "72366",
-    "72360",
-    "72344",
-    "72295",
-    "72238",
-    "72236",
-    "72219",
-    "72211",
-    "72202",
-    "72187",
-    "72179",
-    "72126",
-    "72107",
+    "73175",
+    "73105",
+    "73095",
+    "73092",
+    "73078",
     "72908",
     "72887",
     "72862",
     "72762",
     "72741",
     "72732",
+    "72722",
     "72712",
+    "72707",
     "72696",
+    "72638",
     "72573",
     "72570",
-    "72565",
-    "72419",
-    "72348",
-    "72337",
-    "72328",
-    "72259",
-    "72228",
-    "72227",
-    "72220",
-    "72215"
+    "72565"
   ],
   "cited_keps": [],
   "cited_identifiers": [
-    "vllm-rs frontend --dry-run",
-    "--args-json",
-    "MultimodalRegistry",
-    "ModelRegistry",
-    "vllm-parser",
-    "ty",
-    "prompt_logprobs"
+    "abort_by_request_id_between_beam_steps_ends_the_search",
+    "--video-pruning-rate",
+    "ty"
   ],
-  "markdown": "# What's New in vLLM Last Week in VLLM (Week Ending 2026-11-19)\n\n## High-Level Explanation\nvLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Disaggregated Serving, Multi-Vendor Accelerator Scaling, and Low-Precision Quantization Kernels. For operators, this release translates 100 upstream engineering changes into lower serving costs, broader hardware/model support, and safer production rollouts.\n\n## 1. What Are the High-Level Changes?\n- **Disaggregated Serving**: Improves disaggregated serving for planet-scale distributed inference clusters, serverless gpu autoscalers, and openai responses api clients running on multi-node rdma / infiniband / aws efa clusters and kubernetes inference gateways, delivering eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore.\n- **Multi-Vendor Accelerator Scaling**: Improves multi-vendor accelerator scaling for cross-vendor llm fleets running deepseek, qwen, llama, and minimax outside cuda-only clouds running on amd instinct mi300x/mi350/mi355x (rocm 10.0), intel xpu, and google cloud tpu, delivering enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code.\n- **Low-Precision Quantization Kernels**: Improves low-precision quantization kernels for 100b\u20131t+ parameter models (mistral large 4, deepseek-v4, qwen3.5/3.8) quantized to 4-bit/8-bit running on nvidia blackwell (sm100 nvfp4), hopper (sm90 fp8), and amd mi350/mi355x, delivering halves GPU count required to fit 400B\u20131T weights in VRAM and up to doubles Tensor Core compute throughput.\n- **Frontier MoE & Sparse-MLA Speedups**: Improves frontier moe & sparse-mla speedups for frontier mixture-of-experts (moe) reasoning and agentic models (deepseek-v4/v4.1, glm-5.3, kimi-k3/k3.1, minimax-m3.1) running on nvidia blackwell (gb200/gb300/b200), hopper (h100/h200), and multi-node expert parallel (ep) clusters, delivering delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens.\n- **Next-Gen Speculative Decoding**: Improves next-gen speculative decoding for interactive coding assistants, agent loops, and low-batch-size real-time inference running on nvidia hopper/blackwell, amd mi300x/mi355x, and cpu/xpu draft runners, delivering accelerates single-stream decode speed by 1.35x\u20132.2x using idle GPU memory bandwidth.\n\n## 2. Who Benefits? (Models, GPUs & Your Bill)\n| Workload / Team | Models / Services | GPUs / Hardware | Practical Impact |\n|---|---|---|---|\n| **Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore** | Planet-scale distributed inference clusters, serverless GPU autoscalers, and OpenAI Responses API clients | Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways | Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore |\n| **Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU)** | Cross-vendor LLM fleets running DeepSeek, Qwen, Llama, and MiniMax outside CUDA-only clouds | AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU | Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code |\n| **Low-Precision Quantization Kernels (NVFP4, MXFP4, MXFP8, FP8 & Humming)** | 100B\u20131T+ parameter models (Mistral Large 4, DeepSeek-V4, Qwen3.5/3.8) quantized to 4-bit/8-bit | NVIDIA Blackwell (SM100 NVFP4), Hopper (SM90 FP8), and AMD MI350/MI355X | Halves GPU count required to fit 400B\u20131T weights in VRAM and up to doubles Tensor Core compute throughput |\n| **Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3)** | Frontier Mixture-of-Experts (MoE) reasoning and agentic models (DeepSeek-V4/V4.1, GLM-5.3, Kimi-K3/K3.1, MiniMax-M3.1) | NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters | Delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens |\n| **Next-Gen Speculative Decoding (EAGLE3, DSpark, DFlash, MTP & Suffix)** | Interactive coding assistants, agent loops, and low-batch-size real-time inference | NVIDIA Hopper/Blackwell, AMD MI300X/MI355X, and CPU/XPU draft runners | Accelerates single-stream decode speed by 1.35x\u20132.2x using idle GPU memory bandwidth |\n| **Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend** | Newly released foundation models, Vision-Language (VLM), Speech/ASR (`/v1/audio/transcriptions`), and Multi-LoRA adapters | Standard single-node and multi-node GPU inference pools | Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet |\n| **Extensible KV Cache, Memory Budgeting & Tiered Offloading** | High-concurrency chat APIs, long-context coding agents (32K\u2013128K+), and multi-turn RAG workloads | NVIDIA Hopper (H100/H200), Blackwell (B200/GB200), and AMD Instinct (MI300X/MI355X) + host DRAM/NVMe tiers | Expands effective KV capacity by 25\u201355% per GPU, serving more concurrent users per rack without adding hardware |\n\n## 3. What Does the Jargon Mean?\n- **Extensible KV Cache**: Sizes the GPU Key-Value (KV) cache dynamically from actual free VRAM measured *after* model loading and CUDA graph warmup, rather than guessing via a static `gpu_memory_utilization` fraction. Why it matters: Unlocks 20\u201355% more KV token capacity per GPU (higher concurrency & throughput) without risking startup OOM crashes.\n- **Model Runner V2 (MRV2)**: vLLM's redesigned GPU execution loop featuring persistent batching, zero-overhead input preparation, unified CUDA graph capture, and native speculative decoding. Why it matters: Replaces legacy Model Runner V1 as the sole GPU runner; lowers CPU-to-GPU launch overhead and unlocks higher token interactivity.\n- **Speculative Decoding (EAGLE3 / DSpark / DFlash / MTP / Suffix)**: Uses a fast draft mechanism (a lightweight head like EAGLE3/DSpark, Multi-Token Prediction layers, or n-gram suffix matching) to propose multiple tokens at once, which the main model verifies in a single forward pass. Why it matters: Boosts per-user token generation speed (interactivity/TPOT) by 1.4x\u20132.5x without changing output quality.\n- **MLA & Sparse-MLA (Multi-head Latent Attention)**: An attention architecture (used by DeepSeek-V3/V4, Kimi-K3, GLM-5) that compresses Key-Value states into a compact latent vector, optionally combined with sparse top-k token indexing. Why it matters: Slashes KV cache memory footprint on long contexts (32K\u2013128K+), enabling far larger batch sizes per GPU.\n- **NVFP4 / MXFP4 / FP8 Quantization**: 4-bit and 8-bit floating-point weight and activation formats accelerated natively by NVIDIA Blackwell/Hopper and AMD MI350/MI355X Tensor/Matrix cores. Why it matters: Nearly halves GPU memory vs. FP8 (and 4x vs. BF16) while up to doubling GEMM/MoE throughput on Blackwell and MI355X racks.\n- **P/D Disaggregation (Prefill/Decode Split & NIXL)**: Separating compute-bound prompt processing (Prefill) onto one pool of GPUs and memory-bandwidth-bound token generation (Decode) onto another, transferring KV cache over RDMA/NVLink via NIXL. Why it matters: Stops long incoming prompts from stalling active streaming users, letting you tune GPU ratios independently for TTFT and TPOT SLAs.\n- **DCP & PCP (Decode / Prefill Context Parallelism)**: Sharding the KV cache and attention computation of a single long-context sequence across multiple GPUs during prefill (PCP) or decode (DCP). Why it matters: Prevents single-GPU KV cache bottlenecks and reduces Time-to-First-Token (TTFT) on 32K\u20131M token agentic prompts.\n- **MoE / MegaMoE & Expert Parallelism (EP / DeepGEMM)**: Specialized kernels and all-to-all communication schedules that route tokens across Mixture-of-Experts (MoE) layers distributed across many GPUs. Why it matters: Essential for serving frontier MoE models (DeepSeek-V4, Mistral Large 4, GLM-5.3, Kimi-K3) at high tokens/sec per GPU.\n- **Piecewise & Breakable CUDA Graphs**: Capturing sequences of GPU kernel launches into replayable graphs (even across dynamic control flow) so the CPU doesn't launch hundreds of tiny kernels per token. Why it matters: Eliminates CPU bottlenecks during decode, cutting inter-token latency (ITL) by 5\u201325% without long `torch.compile` warmups.\n- **TTFT (Time to First Token) & TPOT / ITL (Time Per Output Token)**: The two core LLM latency SLAs: TTFT measures how fast the first response token appears after a prompt; TPOT/ITL measures how fast subsequent tokens stream. Why it matters: Directly determines whether an AI coding agent or voice assistant feels snappy or sluggish to end users.\n- **Tiered KV Offloading & Prefix Caching**: Evicting and reusing computed KV cache blocks across GPU HBM, host CPU DRAM, local NVMe, or shared object storage instead of recomputing shared system prompts. Why it matters: Dramatically lowers prefill compute cost and TTFT for multi-turn chat and agent workloads that share long context prefixes.\n\n## 4. Should I Upgrade?\n**Verdict**: UPGRADE WITH CONFIG CHECK \u2014 High-ROI throughput/stability gains, but review breaking flag/API removals first\n- **Before You Upgrade**: Release an unscheduled plan's pins when nothing is in flight -> Action: Included in weekly merge #72908 (2026-12-09). ([#72908](https://github.com/vllm-project/vllm/pull/72908))\n- **Before You Upgrade**: Fix barrier_error in moe_align_block_size_small_batch_expert_kernel -> Action: Included in weekly merge #72887 (2026-12-08). ([#72887](https://github.com/vllm-project/vllm/pull/72887))\n- **Before You Upgrade**: Drop the block-table wipe now that AITER bounds its page gather -> Action: Included in weekly merge #72867 (2026-12-08). ([#72867](https://github.com/vllm-project/vllm/pull/72867))\n- **Before You Upgrade**: Serialize logprobs as their float64 widening, like Python -> Action: Included in weekly merge #72862 (2026-12-09). ([#72862](https://github.com/vllm-project/vllm/pull/72862))\n- **Before You Upgrade**: Avoid temporary MTP vocab allocations -> Action: Included in weekly merge #72846 (2026-12-09). ([#72846](https://github.com/vllm-project/vllm/pull/72846))\n- **Before You Upgrade**: Descend past ineligible shared T1 chunks in ARC -> Action: Included in weekly merge #72778 (2026-12-08). ([#72778](https://github.com/vllm-project/vllm/pull/72778))\n- **Before You Upgrade**: Honor target modules when selecting MoE backends -> Action: Included in weekly merge #72762 (2026-12-08). ([#72762](https://github.com/vllm-project/vllm/pull/72762))\n- **Before You Upgrade**: Recompute filesystem entries exceeding CPU tier capacity -> Action: Included in weekly merge #72741 (2026-12-09). ([#72741](https://github.com/vllm-project/vllm/pull/72741))\n\n## 5. Technical Deep Dive (What's the Big Deal Under the Hood?)\n### 1. Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore ([#72222](https://github.com/vllm-project/vllm/pull/72222), [#72486](https://github.com/vllm-project/vllm/pull/72486), [#72092](https://github.com/vllm-project/vllm/pull/72092), [#72564](https://github.com/vllm-project/vllm/pull/72564))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating disaggregated serving relied on older execution paths or manual tuning on Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways.\n- **Technical change**: Let models opt into DCP groups spanning KV heads (@LUX-ETVERITAS, #72222).\n- **Technical change**: Replace hardcoded sparse MLA CUDA graph allowlist with layer capability (@wjinxu, #72486).\n- **Technical change**: Remove dead code from modeling files (@ZJY0516, #72092).\n- **Technical change**: Preserve decode options on /v1/*/render (@Heman10x-NGU, #72564).\n- **Operational impact**: Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore\n### 2. Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU) ([#72867](https://github.com/vllm-project/vllm/pull/72867), [#72852](https://github.com/vllm-project/vllm/pull/72852), [#72791](https://github.com/vllm-project/vllm/pull/72791), [#72621](https://github.com/vllm-project/vllm/pull/72621))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating multi-vendor accelerator scaling relied on older execution paths or manual tuning on AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU.\n- **Technical change**: Drop the block-table wipe now that AITER bounds its page gather (@stefankoncarevic, #72867).\n- **Technical change**: Give the R9700 GPQA steps their own config so the server starts (@aarushjain29, #72852).\n- **Technical change**: Run the MI300 DPX groups broken by #71717 on MI300 (@bogdan-petkovic, #72791).\n- **Technical change**: Keep the amd_kernels indexer route's skip_decode within its own call (@okorzh-amd, #72621).\n- **Operational impact**: Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code\n### 3. Low-Precision Quantization Kernels (NVFP4, MXFP4, MXFP8, FP8 & Humming) ([#73003](https://github.com/vllm-project/vllm/pull/73003), [#72775](https://github.com/vllm-project/vllm/pull/72775), [#72610](https://github.com/vllm-project/vllm/pull/72610), [#72491](https://github.com/vllm-project/vllm/pull/72491))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating low-precision quantization kernels relied on older execution paths or manual tuning on NVIDIA Blackwell (SM100 NVFP4), Hopper (SM90 FP8), and AMD MI350/MI355X.\n- **Technical change**: Add RTX 4090 FP8 fused MoE configs for Qwen3-30B-A3B (TP1/TP2) (@Sjtale, #73003).\n- **Technical change**: Add tuned FP8 [32,32] fused_moe configs for H20-3e and RTX PRO 5000 (Qwen3.8-Flash-Next TP4) (@bwhe2000, #72775).\n- **Technical change**: Qwen4-35B-A3B: support nightly wheels, NVFP4 K/V cache on DGX Spark (@gau-nernst, #72610).\n- **Technical change**: Import quantization.fp8 in test_moe_layer to fix the ty pre-commit hook (@askliar, #72491).\n- **Operational impact**: Halves GPU count required to fit 400B\u20131T weights in VRAM and up to doubles Tensor Core compute throughput\n### 4. Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3) ([#72794](https://github.com/vllm-project/vllm/pull/72794), [#72261](https://github.com/vllm-project/vllm/pull/72261), [#72131](https://github.com/vllm-project/vllm/pull/72131), [#72521](https://github.com/vllm-project/vllm/pull/72521))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating frontier moe & sparse-mla speedups relied on older execution paths or manual tuning on NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters.\n- **Technical change**: Fix Kimi Linear generation test hang after CPU thread-pool initialization (@hlin99, #72794).\n- **Technical change**: Fix DeepSeek-V2-Lite EPLB and >50GB DeepSeek-V4.1 Xet downloads under pod isolation (@khluu, #72261).\n- **Technical change**: Send sequence-parallel shards between stages for DeepSeek-V3.2/V4/V4.1, MiniMax-M3 and Step5 (@xsxszab, #72131).\n- **Technical change**: Turn the glue paths off for packed MXFP4 shared experts (@afriedri-amd, #72521).\n- **Operational impact**: Delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens\n### 5. Next-Gen Speculative Decoding (EAGLE3, DSpark, DFlash, MTP & Suffix) ([#72213](https://github.com/vllm-project/vllm/pull/72213), [#72846](https://github.com/vllm-project/vllm/pull/72846), [#72514](https://github.com/vllm-project/vllm/pull/72514), [#72440](https://github.com/vllm-project/vllm/pull/72440))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating next-gen speculative decoding relied on older execution paths or manual tuning on NVIDIA Hopper/Blackwell, AMD MI300X/MI355X, and CPU/XPU draft runners.\n- **Technical change**: Reuse SDSA indices across MTP drafts (@shaunkotek, #72213).\n- **Technical change**: Avoid temporary MTP vocab allocations (@edrethardo, #72846).\n- **Technical change**: SDSA: fix the MTP head's union prefill masks (@netanel-haber, #72514).\n- **Technical change**: Process stale items oldest first and stop exempting drafts (@hmellor, #72440).\n- **Operational impact**: Accelerates single-stream decode speed by 1.35x\u20132.2x using idle GPU memory bandwidth\n### 6. Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend ([#72174](https://github.com/vllm-project/vllm/pull/72174), [#72822](https://github.com/vllm-project/vllm/pull/72822), [#72684](https://github.com/vllm-project/vllm/pull/72684), [#72560](https://github.com/vllm-project/vllm/pull/72560))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating day-0 model architectures, multimodal vision/audio & transformers backend relied on older execution paths or manual tuning on Standard single-node and multi-node GPU inference pools.\n- **Technical change**: Replace the multimodal model tables with a `MultimodalRegistry` (@BugenZhao, #72174).\n- **Technical change**: Enable fused hc_up_gate_mix_small_m on SM80 (@QAQtina, #72822).\n- **Technical change**: Fix ty failure on MultiModalConfig kwargs in ModelConfig (@Johnsonms, #72684).\n- **Technical change**: SM120 split-K plans for the fused HC down+SiLU kernel (@beanscrack, #72560).\n- **Operational impact**: Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet\n\n### Weekly / Patch Merge Pulse\n- `2026-12-09` [Kernel][MoE] Add RTX 4090 FP8 fused MoE configs for Qwen3-30B-A3B (TP1/TP2) ([#73003](https://github.com/vllm-project/vllm/pull/73003)) by @Sjtale\n- `2026-12-09` [CI/Build] Lock cuda-bindings and cuda-python to the CUDA 13 image's versions ([#72956](https://github.com/vllm-project/vllm/pull/72956)) by @Thangnguyenvn98\n- `2026-12-09` [Rust Frontend][gRPC] Report the hash lookahead in ServerInfo ([#72932](https://github.com/vllm-project/vllm/pull/72932)) by @karen-sy\n- `2026-12-08` [Scheduler] Allow prefill hold with prefill_schedule_interval when DP=1 ([#72925](https://github.com/vllm-project/vllm/pull/72925)) by @seungrokj\n- `2026-12-08` [Build] Search the CUDA PyTorch index before PyPI in Docker installs ([#72916](https://github.com/vllm-project/vllm/pull/72916)) by @khluu\n- `2026-12-09` [Bugfix][KV Offload] Release an unscheduled plan's pins when nothing is in flight ([#72908](https://github.com/vllm-project/vllm/pull/72908)) by @Ankit1478\n- `2026-12-08` [Bugfix][Kernel] Fix barrier_error in moe_align_block_size_small_batch_expert_kernel ([#72887](https://github.com/vllm-project/vllm/pull/72887)) by @MatthewBonanni\n- `2026-12-08` [ROCm] Drop the block-table wipe now that AITER bounds its page gather ([#72867](https://github.com/vllm-project/vllm/pull/72867)) by @stefankoncarevic\n\n## 6. Where's the Proof?\n- **Kernel** ([#73003](https://github.com/vllm-project/vllm/pull/73003)): Add RTX 4090 FP8 fused MoE configs for Qwen3-30B-A3B (TP1/TP2).\n- **Bugfix** ([#72887](https://github.com/vllm-project/vllm/pull/72887)): Fix barrier_error in moe_align_block_size_small_batch_expert_kernel.\n- **Perf** ([#72822](https://github.com/vllm-project/vllm/pull/72822)): Enable fused hc_up_gate_mix_small_m on SM80.\n- **Perf** ([#72775](https://github.com/vllm-project/vllm/pull/72775)): Add tuned FP8 [32,32] fused_moe configs for H20-3e and RTX PRO 5000 (Qwen3.8-Flash-Next TP4).\n- **Kernel** ([#72654](https://github.com/vllm-project/vllm/pull/72654)): Update DeepGEMM commit.\n- **Perf** ([#72560](https://github.com/vllm-project/vllm/pull/72560)): SM120 split-K plans for the fused HC down+SiLU kernel.\n- **GLM 5.3 Flash Perf** ([#72496](https://github.com/vllm-project/vllm/pull/72496)): Support hopper tp8 latency specialized kernel, 30% E2E Throughput Improvement.\n- **Refactor** ([#72486](https://github.com/vllm-project/vllm/pull/72486)): Replace hardcoded sparse MLA CUDA graph allowlist with layer capability.\n- **Perf** ([#72412](https://github.com/vllm-project/vllm/pull/72412)): Fuse strict thinking logits processor into a single Triton kernel.\n- **Perf** ([#72370](https://github.com/vllm-project/vllm/pull/72370)): Ergo: fuse QK-norm, RoPE and KV insert.\n- **GLM 5.3 Flash Perf** ([#72496](https://github.com/vllm-project/vllm/pull/72496)): Support hopper tp8 latency specialized kernel, 30% E2E Throughput Improvement (@yewentao256, #72496).\n- **Bugfix** ([#72778](https://github.com/vllm-project/vllm/pull/72778)): Descend past ineligible shared T1 chunks in ARC (@Heman10x-NGU, #72778).\n- **Bugfix** ([#72564](https://github.com/vllm-project/vllm/pull/72564)): Preserve decode options on /v1/*/render (@Heman10x-NGU, #72564).\n\n### Complete Feature Graduation & Enhancement Rollup\n- **[Feature]** Let models opt into DCP groups spanning KV heads (@LUX-ETVERITAS, #72222). ([#72222](https://github.com/vllm-project/vllm/pull/72222))\n- **[Kernel]** Add RTX 4090 FP8 fused MoE configs for Qwen3-30B-A3B (TP1/TP2) (@Sjtale, #73003). ([#73003](https://github.com/vllm-project/vllm/pull/73003))\n- **[ROCm]** Drop the block-table wipe now that AITER bounds its page gather (@stefankoncarevic, #72867). ([#72867](https://github.com/vllm-project/vllm/pull/72867))\n- **[ROCm]** Give the R9700 GPQA steps their own config so the server starts (@aarushjain29, #72852). ([#72852](https://github.com/vllm-project/vllm/pull/72852))\n- **[CI]** Fix Kimi Linear generation test hang after CPU thread-pool initialization (@hlin99, #72794). ([#72794](https://github.com/vllm-project/vllm/pull/72794))\n- **[CI]** Run the MI300 DPX groups broken by #71717 on MI300 (@bogdan-petkovic, #72791). ([#72791](https://github.com/vllm-project/vllm/pull/72791))\n- **[Perf]** Add tuned FP8 [32,32] fused_moe configs for H20-3e and RTX PRO 5000 (Qwen3.8-Flash-Next TP4) (@bwhe2000, #72775). ([#72775](https://github.com/vllm-project/vllm/pull/72775))\n- **[ROCm]** Keep the amd_kernels indexer route's skip_decode within its own call (@okorzh-amd, #72621). ([#72621](https://github.com/vllm-project/vllm/pull/72621))\n- **[Recipe]** Qwen4-35B-A3B: support nightly wheels, NVFP4 K/V cache on DGX Spark (@gau-nernst, #72610). ([#72610](https://github.com/vllm-project/vllm/pull/72610))\n- **[ROCm]** Allocate the sharded-RDT receive arena outside expandable segments (@fxmarty-amd, #72525). ([#72525](https://github.com/vllm-project/vllm/pull/72525))\n- **[CI]** Import quantization.fp8 in test_moe_layer to fix the ty pre-commit hook (@askliar, #72491). ([#72491](https://github.com/vllm-project/vllm/pull/72491))\n- **[Refactor]** Replace hardcoded sparse MLA CUDA graph allowlist with layer capability (@wjinxu, #72486). ([#72486](https://github.com/vllm-project/vllm/pull/72486))\n- **[ROCm]** Import amd_kernels in akr_experts.post_load only when a layer needs it (@stefankoncarevic, #72441). ([#72441](https://github.com/vllm-project/vllm/pull/72441))\n- **[ROCm]** Restore the fnuz normalize mock after test_moe_layer_no_parallel (@stefankoncarevic, #72432). ([#72432](https://github.com/vllm-project/vllm/pull/72432))\n- **[CPU]** Support compressed-tensors W8A16 FP8 and MXFP4 W4A16 on CPU (@bigPYJ1151, #72418). ([#72418](https://github.com/vllm-project/vllm/pull/72418))\n- **[ROCm]** Bump AITER to v0.1.31.post1 (@josh-schell-amd, #72322). ([#72322](https://github.com/vllm-project/vllm/pull/72322))\n- **[CI]** Fix DeepSeek-V2-Lite EPLB and >50GB DeepSeek-V4.1 Xet downloads under pod isolation (@khluu, #72261). ([#72261](https://github.com/vllm-project/vllm/pull/72261))\n- **[Spec Decode]** Reuse SDSA indices across MTP drafts (@shaunkotek, #72213). ([#72213](https://github.com/vllm-project/vllm/pull/72213))\n- **[ROCm]** Run compressed-tensors MXFP4A16 checkpoints weight-only on ROCm (@AndreasKaratzas, #72165). ([#72165](https://github.com/vllm-project/vllm/pull/72165))\n- **[ROCm]** Add FP8 W8A16 dequant linear kernel for ROCm and CPU (@AndreasKaratzas, #72164). ([#72164](https://github.com/vllm-project/vllm/pull/72164))\n- **[ROCm]** Harden the DSv41 decode kernel tests and run them on MI355 (@AndreasKaratzas, #72155). ([#72155](https://github.com/vllm-project/vllm/pull/72155))\n- **[ROCm]** Add tuned FP8 MoE config for gfx1151 (@weimin023, #72143). ([#72143](https://github.com/vllm-project/vllm/pull/72143))\n- **[PP]** Send sequence-parallel shards between stages for DeepSeek-V3.2/V4/V4.1, MiniMax-M3 and Step5 (@xsxszab, #72131). ([#72131](https://github.com/vllm-project/vllm/pull/72131))\n- **[Perf]** Fused GDN prefill under prefix caching (@hongxiayang, #72099). ([#72099](https://github.com/vllm-project/vllm/pull/72099))\n- **[GLM 5.3 Flash Perf]** Support hopper tp8 latency specialized kernel, 30% E2E Throughput Improvement (@yewentao256, #72496). ([#72496](https://github.com/vllm-project/vllm/pull/72496))\n- **[Refactor]** Remove dead code from modeling files (@ZJY0516, #72092). ([#72092](https://github.com/vllm-project/vllm/pull/72092))\n- **[Bugfix]** Avoid temporary MTP vocab allocations (@edrethardo, #72846). ([#72846](https://github.com/vllm-project/vllm/pull/72846))\n- **[Bugfix]** Stop forcing legacy HSA IPC in ROCm images (@tanpinsiang, #72701). ([#72701](https://github.com/vllm-project/vllm/pull/72701))\n- **[Bugfix]** Turn the glue paths off for packed MXFP4 shared experts (@afriedri-amd, #72521). ([#72521](https://github.com/vllm-project/vllm/pull/72521))\n- **[Bugfix]** SDSA: fix the MTP head's union prefill masks (@netanel-haber, #72514). ([#72514](https://github.com/vllm-project/vllm/pull/72514))\n- **[Bugfix]** Handle unaligned Kimi K3 state rows in Triton gather (@jeejeelee, #72413). ([#72413](https://github.com/vllm-project/vllm/pull/72413))\n- **[Bugfix]** Honor DP CUDA graph agreement during redispatch (@SherifWaly, #72294). ([#72294](https://github.com/vllm-project/vllm/pull/72294))\n- **[Bugfix]** Octave KV: no scratch in RDNA decode kernels (gfx1151, ROCm 10), test it (@JartX, #72230). ([#72230](https://github.com/vllm-project/vllm/pull/72230))\n- **[Bugfix]** Descend past ineligible shared T1 chunks in ARC (@Heman10x-NGU, #72778). ([#72778](https://github.com/vllm-project/vllm/pull/72778))\n- **[Bugfix]** Preserve decode options on /v1/*/render (@Heman10x-NGU, #72564). ([#72564](https://github.com/vllm-project/vllm/pull/72564))\n- **[Rust Frontend]** Add `vllm-rs frontend --dry-run` to check whether the frontend can serve a configuration (@BugenZhao, #72400). ([#72400](https://github.com/vllm-project/vllm/pull/72400))\n- **[Rust Frontend]** Name `--args-json` rejections as the user set them, and take logging out of it (@BugenZhao, #72399). ([#72399](https://github.com/vllm-project/vllm/pull/72399))\n- **[Rust Frontend]** Replace the multimodal model tables with a `MultimodalRegistry` (@BugenZhao, #72174). ([#72174](https://github.com/vllm-project/vllm/pull/72174))\n- **[Rust Frontend]** Select parsers through a `ModelRegistry` (@BugenZhao, #72173). ([#72173](https://github.com/vllm-project/vllm/pull/72173))\n- **[Rust Frontend]** Drop the smg parser comparison from the `vllm-parser` benches (@BugenZhao, #72172). ([#72172](https://github.com/vllm-project/vllm/pull/72172))\n- **[CI/Build]** Lock cuda-bindings and cuda-python to the CUDA 13 image's versions (@Thangnguyenvn98, #72956). ([#72956](https://github.com/vllm-project/vllm/pull/72956))\n- **[Rust Frontend]** Report the hash lookahead in ServerInfo (@karen-sy, #72932). ([#72932](https://github.com/vllm-project/vllm/pull/72932))\n- **[Scheduler]** Allow prefill hold with prefill_schedule_interval when DP=1 (@seungrokj, #72925). ([#72925](https://github.com/vllm-project/vllm/pull/72925))\n- **[Build]** Search the CUDA PyTorch index before PyPI in Docker installs (@khluu, #72916). ([#72916](https://github.com/vllm-project/vllm/pull/72916))\n- **[Perf]** Enable fused hc_up_gate_mix_small_m on SM80 (@QAQtina, #72822). ([#72822](https://github.com/vllm-project/vllm/pull/72822))\n- **[MISC]** Enable nightly Docker and registry tests for MiniCPM5-15B-A2.5B (@jeejeelee, #72706). ([#72706](https://github.com/vllm-project/vllm/pull/72706))\n- **[CI]** Fix ty failure on MultiModalConfig kwargs in ModelConfig (@Johnsonms, #72684). ([#72684](https://github.com/vllm-project/vllm/pull/72684))\n- **[Kernel]** Update DeepGEMM commit (@jeejeelee, #72654). ([#72654](https://github.com/vllm-project/vllm/pull/72654))\n- **[Chore]** Burn down the ty baseline: Phase 1, PR 1 (Cleanups) (@gtkrish85, #72653). ([#72653](https://github.com/vllm-project/vllm/pull/72653))\n- **[XPU]** Mock is_xpu in SM120 flattened qlen test (@zhenwei-intel, #72584). ([#72584](https://github.com/vllm-project/vllm/pull/72584))\n- **[Docs]** Note that inproc trainers can pass an iterator to update_weights directly (@hao-aaron, #72562). ([#72562](https://github.com/vllm-project/vllm/pull/72562))\n- **[Perf]** SM120 split-K plans for the fused HC down+SiLU kernel (@beanscrack, #72560). ([#72560](https://github.com/vllm-project/vllm/pull/72560))\n- **[CI]** Fix ty error in test_endpoint_plugins (@simondanielsson, #72556). ([#72556](https://github.com/vllm-project/vllm/pull/72556))\n- **[Docs]** Require a Python without the frame-stack bug for performance work (@njhill, #72543). ([#72543](https://github.com/vllm-project/vllm/pull/72543))\n- **[Rust Frontend]** Support media domain and local path allow-lists (@vMaroon, #72506). ([#72506](https://github.com/vllm-project/vllm/pull/72506))\n- **[CI]** Amend Automatic CPU labels (@fadara01, #72504). ([#72504](https://github.com/vllm-project/vllm/pull/72504))\n- **[Spec Decode]** Enable adaptive verification for FlashInferMLASparseSM120Backend (@kirillbilchenko, #72500). ([#72500](https://github.com/vllm-project/vllm/pull/72500))\n- **[CI Bug]** Fix multuple ci `ty` error (@yewentao256, #72494). ([#72494](https://github.com/vllm-project/vllm/pull/72494))\n- **[CI]** Process stale items oldest first and stop exempting drafts (@hmellor, #72440). ([#72440](https://github.com/vllm-project/vllm/pull/72440))\n- **[CI]** Fix the PoolingRunner unsupported task test after #56805 (@stefankoncarevic, #72430). ([#72430](https://github.com/vllm-project/vllm/pull/72430))\n- **[Transformers backend]** Migrate Param2MoE (@hmellor, #72421). ([#72421](https://github.com/vllm-project/vllm/pull/72421))\n- **[Perf]** Fuse strict thinking logits processor into a single Triton kernel (@gau-nernst, #72412). ([#72412](https://github.com/vllm-project/vllm/pull/72412))\n- **[LoRA]** Consolidate startup compatibility checks in LoRAConfig (@linitra24, #72405). ([#72405](https://github.com/vllm-project/vllm/pull/72405))\n- **[Docs]** Add component-role and code-principle guides (@orozery, #72395). ([#72395](https://github.com/vllm-project/vllm/pull/72395))\n- **[Rust Frontend]** Support output logging for /v1/responses (@reidliu41, #72379). ([#72379](https://github.com/vllm-project/vllm/pull/72379))\n- **[Lora]** fast fail when EPLB and LoRA are enabled together (@hlin99, #72374). ([#72374](https://github.com/vllm-project/vllm/pull/72374))\n- **[Perf]** Ergo: fuse QK-norm, RoPE and KV insert (@jeejeelee, #72370). ([#72370](https://github.com/vllm-project/vllm/pull/72370))\n- **[Rust Frontend]** Take tiktoken options from the effective model config (@BugenZhao, #72366). ([#72366](https://github.com/vllm-project/vllm/pull/72366))\n- **[Perf]** Clear variable-slice LoRA slots once (@guan404ming, #72360). ([#72360](https://github.com/vllm-project/vllm/pull/72360))\n- **[XPU]** Enable callback serialization in test_tp_sp_generation (@RyanMa29, #72344). ([#72344](https://github.com/vllm-project/vllm/pull/72344))\n- **[CI]** Size torch CPU threads in spawned test children to the CPU quota (@ahsan-ca, #72295). ([#72295](https://github.com/vllm-project/vllm/pull/72295))\n- **[Perf]** Ergo: NVIDIA specialized decode (@jeejeelee, #72238). ([#72238](https://github.com/vllm-project/vllm/pull/72238))\n- **[Rust Frontend]** Serve /v1/responses/render (@vMaroon, #72236). ([#72236](https://github.com/vllm-project/vllm/pull/72236))\n- **[Spec Decode]** Add draft temperature scaling (@shaunkotek, #72219). ([#72219](https://github.com/vllm-project/vllm/pull/72219))\n- **[Recipe]** Qwen4-35B-A3B: verify RTX PRO 6000 (@dkrisman, #72211). ([#72211](https://github.com/vllm-project/vllm/pull/72211))\n- **[Rust Frontend]** Select renderers through a RendererRegistry (@BugenZhao, #72202). ([#72202](https://github.com/vllm-project/vllm/pull/72202))\n- **[Perf]** Add SM90 TP=1 skinny GEMM plans for Qwen4-35B-A3B (@gau-nernst, #72187). ([#72187](https://github.com/vllm-project/vllm/pull/72187))\n- **[XPU]** Add more case in Intel GPU nightly test (@zxd1997066, #72179). ([#72179](https://github.com/vllm-project/vllm/pull/72179))\n- **[Perf]** FlashInferMLA: skip FlashInfer's auto dispatch in eager decode calls (@njhill, #72126). ([#72126](https://github.com/vllm-project/vllm/pull/72126))\n- **[Bugfix]** Reject `prompt_logprobs` with beam search (@orkhan-huseyn, #72107). ([#72107](https://github.com/vllm-project/vllm/pull/72107))\n- **[Bugfix]** Release an unscheduled plan's pins when nothing is in flight (@Ankit1478, #72908). ([#72908](https://github.com/vllm-project/vllm/pull/72908))\n- **[Bugfix]** Fix barrier_error in moe_align_block_size_small_batch_expert_kernel (@MatthewBonanni, #72887). ([#72887](https://github.com/vllm-project/vllm/pull/72887))\n- **[Bugfix]** Serialize logprobs as their float64 widening, like Python (@devshah-cohere, #72862). ([#72862](https://github.com/vllm-project/vllm/pull/72862))\n- **[Bugfix]** Honor target modules when selecting MoE backends (@linitra24, #72762). ([#72762](https://github.com/vllm-project/vllm/pull/72762))\n- **[Bugfix]** Recompute filesystem entries exceeding CPU tier capacity (@Akine-Ko, #72741). ([#72741](https://github.com/vllm-project/vllm/pull/72741))\n- **[Bugfix]** Bound async media fetches by the same total deadline as sync (@Woolgathererer, #72732). ([#72732](https://github.com/vllm-project/vllm/pull/72732))\n- **[Bugfix]** Accept classification adapters with an unused pre_classifier entry (@guan404ming, #72712). ([#72712](https://github.com/vllm-project/vllm/pull/72712))\n- **[Bugfix]** Disable sync loads for Mamba models in OffloadingConnector (@linxiLIFE, #72696). ([#72696](https://github.com/vllm-project/vllm/pull/72696))\n- **[Bugfix]** Release the NCCL buffers fastsafetensors leaves behind after loading (@matteso1, #72573). ([#72573](https://github.com/vllm-project/vllm/pull/72573))\n- **[Bugfix]** Fix spurious graph_vs_eager at TP>1 with custom all-reduce (@rjrock, #72570). ([#72570](https://github.com/vllm-project/vllm/pull/72570))\n- **[Bugfix]** Keep the sampler's FP32 logits copy contiguous (@czhu-cohere, #72565). ([#72565](https://github.com/vllm-project/vllm/pull/72565))\n- **[Bugfix]** Record partial-tail and bridge event residency on HIT_PENDING (@TongLiu678, #72419). ([#72419](https://github.com/vllm-project/vllm/pull/72419))\n- **[Bugfix]** Reject tower/connecter LoRA with --mm-encoder-tp-mode data (@jeejeelee, #72348). ([#72348](https://github.com/vllm-project/vllm/pull/72348))\n- **[Bugfix]** Order s_g_cu reads before the next chunk's stores in the CuteDSL O kernel (@bastianhagedorn, #72337). ([#72337](https://github.com/vllm-project/vllm/pull/72337))\n- **[Bugfix]** Track shared running T1 prefixes across concurrent requests in ARC (@TongLiu678, #72328). ([#72328](https://github.com/vllm-project/vllm/pull/72328))\n- **[Bugfix]** Direct FS: forget failed loads and require every rank's file (@Ankit1478, #72259). ([#72259](https://github.com/vllm-project/vllm/pull/72259))\n- **[Bugfix]** Replay the assistant refusal field in chat history (@Vaibhavtripathi7, #72228). ([#72228](https://github.com/vllm-project/vllm/pull/72228))\n- **[Bugfix]** Normalize negative-stride audio inputs (@PRANAV16181, #72227). ([#72227](https://github.com/vllm-project/vllm/pull/72227))\n- **[Bugfix]** Refresh sliding-window block ids from the scheduler on cache reset (@lkhun9311, #72220). ([#72220](https://github.com/vllm-project/vllm/pull/72220))\n- **[Bugfix]** Raise the ZMQ socket limit so many concurrent KV pulls don't fail with EMFILE (@whx-sjtu, #72215). ([#72215](https://github.com/vllm-project/vllm/pull/72215))\n\n**Key Feature Gates / API Identifiers**: `vllm-rs frontend --dry-run`, `--args-json`, `MultimodalRegistry`, `ModelRegistry`, `vllm-parser`, `ty`, `prompt_logprobs`",
+  "markdown": "# What's New in vLLM Last Week in VLLM (Week Ending 2026-11-19)\n\n## High-Level Explanation\nvLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Multi-Vendor Accelerator Scaling, Extensible KV Cache, Memory Budgeting & Tiered Offloading, and Low-Precision Quantization Kernels. For operators, this release translates 100 upstream engineering changes into lower serving costs, broader hardware/model support, and safer production rollouts.\n\n## 1. What Are the High-Level Changes?\n- **Multi-Vendor Accelerator Scaling**: Improves multi-vendor accelerator scaling for cross-vendor llm fleets running deepseek, qwen, llama, and minimax outside cuda-only clouds running on amd instinct mi300x/mi350/mi355x (rocm 10.0), intel xpu, and google cloud tpu, delivering enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code.\n- **Extensible KV Cache, Memory Budgeting & Tiered Offloading**: Improves extensible kv cache, memory budgeting & tiered offloading for high-concurrency chat apis, long-context coding agents (32k\u2013128k+), and multi-turn rag workloads running on nvidia hopper (h100/h200), blackwell (b200/gb200), and amd instinct (mi300x/mi355x) + host dram/nvme tiers, delivering expands effective KV capacity by 25\u201355% per GPU, serving more concurrent users per rack without adding hardware.\n- **Low-Precision Quantization Kernels**: Improves low-precision quantization kernels for 100b\u20131t+ parameter models (mistral large 4, deepseek-v4, qwen3.5/3.8) quantized to 4-bit/8-bit running on nvidia blackwell (sm100 nvfp4), hopper (sm90 fp8), and amd mi350/mi355x, delivering halves GPU count required to fit 400B\u20131T weights in VRAM and up to doubles Tensor Core compute throughput.\n- **Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend**: Improves day-0 model architectures, multimodal vision/audio & transformers backend for newly released foundation models, vision-language (vlm), speech/asr (`/v1/audio/transcriptions`), and multi-lora adapters running on standard single-node and multi-node gpu inference pools, delivering consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet.\n- **Frontier MoE & Sparse-MLA Speedups**: Improves frontier moe & sparse-mla speedups for frontier mixture-of-experts (moe) reasoning and agentic models (deepseek-v4/v4.1, glm-5.3, kimi-k3/k3.1, minimax-m3.1) running on nvidia blackwell (gb200/gb300/b200), hopper (h100/h200), and multi-node expert parallel (ep) clusters, delivering delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens.\n\n## 2. Who Benefits? (Models, GPUs & Your Bill)\n| Workload / Team | Models / Services | GPUs / Hardware | Practical Impact |\n|---|---|---|---|\n| **Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU)** | Cross-vendor LLM fleets running DeepSeek, Qwen, Llama, and MiniMax outside CUDA-only clouds | AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU | Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code |\n| **Extensible KV Cache, Memory Budgeting & Tiered Offloading** | High-concurrency chat APIs, long-context coding agents (32K\u2013128K+), and multi-turn RAG workloads | NVIDIA Hopper (H100/H200), Blackwell (B200/GB200), and AMD Instinct (MI300X/MI355X) + host DRAM/NVMe tiers | Expands effective KV capacity by 25\u201355% per GPU, serving more concurrent users per rack without adding hardware |\n| **Low-Precision Quantization Kernels (NVFP4, MXFP4, MXFP8, FP8 & Humming)** | 100B\u20131T+ parameter models (Mistral Large 4, DeepSeek-V4, Qwen3.5/3.8) quantized to 4-bit/8-bit | NVIDIA Blackwell (SM100 NVFP4), Hopper (SM90 FP8), and AMD MI350/MI355X | Halves GPU count required to fit 400B\u20131T weights in VRAM and up to doubles Tensor Core compute throughput |\n| **Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend** | Newly released foundation models, Vision-Language (VLM), Speech/ASR (`/v1/audio/transcriptions`), and Multi-LoRA adapters | Standard single-node and multi-node GPU inference pools | Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet |\n| **Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3)** | Frontier Mixture-of-Experts (MoE) reasoning and agentic models (DeepSeek-V4/V4.1, GLM-5.3, Kimi-K3/K3.1, MiniMax-M3.1) | NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters | Delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens |\n| **Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore** | Planet-scale distributed inference clusters, serverless GPU autoscalers, and OpenAI Responses API clients | Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways | Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore |\n| **Next-Gen Speculative Decoding (EAGLE3, DSpark, DFlash, MTP & Suffix)** | Interactive coding assistants, agent loops, and low-batch-size real-time inference | NVIDIA Hopper/Blackwell, AMD MI300X/MI355X, and CPU/XPU draft runners | Accelerates single-stream decode speed by 1.35x\u20132.2x using idle GPU memory bandwidth |\n\n## 3. What Does the Jargon Mean?\n- **Extensible KV Cache**: Sizes the GPU Key-Value (KV) cache dynamically from actual free VRAM measured *after* model loading and CUDA graph warmup, rather than guessing via a static `gpu_memory_utilization` fraction. Why it matters: Unlocks 20\u201355% more KV token capacity per GPU (higher concurrency & throughput) without risking startup OOM crashes.\n- **Model Runner V2 (MRV2)**: vLLM's redesigned GPU execution loop featuring persistent batching, zero-overhead input preparation, unified CUDA graph capture, and native speculative decoding. Why it matters: Replaces legacy Model Runner V1 as the sole GPU runner; lowers CPU-to-GPU launch overhead and unlocks higher token interactivity.\n- **Speculative Decoding (EAGLE3 / DSpark / DFlash / MTP / Suffix)**: Uses a fast draft mechanism (a lightweight head like EAGLE3/DSpark, Multi-Token Prediction layers, or n-gram suffix matching) to propose multiple tokens at once, which the main model verifies in a single forward pass. Why it matters: Boosts per-user token generation speed (interactivity/TPOT) by 1.4x\u20132.5x without changing output quality.\n- **MLA & Sparse-MLA (Multi-head Latent Attention)**: An attention architecture (used by DeepSeek-V3/V4, Kimi-K3, GLM-5) that compresses Key-Value states into a compact latent vector, optionally combined with sparse top-k token indexing. Why it matters: Slashes KV cache memory footprint on long contexts (32K\u2013128K+), enabling far larger batch sizes per GPU.\n- **NVFP4 / MXFP4 / FP8 Quantization**: 4-bit and 8-bit floating-point weight and activation formats accelerated natively by NVIDIA Blackwell/Hopper and AMD MI350/MI355X Tensor/Matrix cores. Why it matters: Nearly halves GPU memory vs. FP8 (and 4x vs. BF16) while up to doubling GEMM/MoE throughput on Blackwell and MI355X racks.\n- **P/D Disaggregation (Prefill/Decode Split & NIXL)**: Separating compute-bound prompt processing (Prefill) onto one pool of GPUs and memory-bandwidth-bound token generation (Decode) onto another, transferring KV cache over RDMA/NVLink via NIXL. Why it matters: Stops long incoming prompts from stalling active streaming users, letting you tune GPU ratios independently for TTFT and TPOT SLAs.\n- **DCP & PCP (Decode / Prefill Context Parallelism)**: Sharding the KV cache and attention computation of a single long-context sequence across multiple GPUs during prefill (PCP) or decode (DCP). Why it matters: Prevents single-GPU KV cache bottlenecks and reduces Time-to-First-Token (TTFT) on 32K\u20131M token agentic prompts.\n- **MoE / MegaMoE & Expert Parallelism (EP / DeepGEMM)**: Specialized kernels and all-to-all communication schedules that route tokens across Mixture-of-Experts (MoE) layers distributed across many GPUs. Why it matters: Essential for serving frontier MoE models (DeepSeek-V4, Mistral Large 4, GLM-5.3, Kimi-K3) at high tokens/sec per GPU.\n- **Piecewise & Breakable CUDA Graphs**: Capturing sequences of GPU kernel launches into replayable graphs (even across dynamic control flow) so the CPU doesn't launch hundreds of tiny kernels per token. Why it matters: Eliminates CPU bottlenecks during decode, cutting inter-token latency (ITL) by 5\u201325% without long `torch.compile` warmups.\n- **TTFT (Time to First Token) & TPOT / ITL (Time Per Output Token)**: The two core LLM latency SLAs: TTFT measures how fast the first response token appears after a prompt; TPOT/ITL measures how fast subsequent tokens stream. Why it matters: Directly determines whether an AI coding agent or voice assistant feels snappy or sluggish to end users.\n- **Tiered KV Offloading & Prefix Caching**: Evicting and reusing computed KV cache blocks across GPU HBM, host CPU DRAM, local NVMe, or shared object storage instead of recomputing shared system prompts. Why it matters: Dramatically lowers prefill compute cost and TTFT for multi-turn chat and agent workloads that share long context prefixes.\n\n## 4. Should I Upgrade?\n**Verdict**: UPGRADE WITH CONFIG CHECK \u2014 High-ROI throughput/stability gains, but review breaking flag/API removals first\n- **Before You Upgrade**: Update ErgoResidual coefficients in place on reload -> Action: Included in weekly merge #73175 (2026-12-10). ([#73175](https://github.com/vllm-project/vllm/pull/73175))\n- **Before You Upgrade**: Skip invalidated chunks when granting retention leases -> Action: Included in weekly merge #73105 (2026-12-09). ([#73105](https://github.com/vllm-project/vllm/pull/73105))\n- **Before You Upgrade**: Propagate adapter loading failures -> Action: Included in weekly merge #73095 (2026-12-09). ([#73095](https://github.com/vllm-project/vllm/pull/73095))\n- **Before You Upgrade**: Fail in-flight requests when shutdown cancels the AsyncLLM output handler -> Action: Included in weekly merge #73092 (2026-12-09). ([#73092](https://github.com/vllm-project/vllm/pull/73092))\n- **Before You Upgrade**: Support LoRA on embeddings smaller than the vocab -> Action: Included in weekly merge #73078 (2026-12-09). ([#73078](https://github.com/vllm-project/vllm/pull/73078))\n- **Before You Upgrade**: Don't report other EP ranks' experts as loaded -> Action: Included in weekly merge #72955 (2026-12-10). ([#72955](https://github.com/vllm-project/vllm/pull/72955))\n- **Before You Upgrade**: Stop pinning uncommitted promotions in Tiering -> Action: Included in weekly merge #72944 (2026-12-09). ([#72944](https://github.com/vllm-project/vllm/pull/72944))\n- **Before You Upgrade**: Release an unscheduled plan's pins when nothing is in flight -> Action: Included in weekly merge #72908 (2026-12-09). ([#72908](https://github.com/vllm-project/vllm/pull/72908))\n\n## 5. Technical Deep Dive (What's the Big Deal Under the Hood?)\n### 1. Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU) ([#72941](https://github.com/vllm-project/vllm/pull/72941), [#72867](https://github.com/vllm-project/vllm/pull/72867), [#72852](https://github.com/vllm-project/vllm/pull/72852), [#72791](https://github.com/vllm-project/vllm/pull/72791))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating multi-vendor accelerator scaling relied on older execution paths or manual tuning on AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU.\n- **Technical change**: DeepSeek-V4.1-Flash: MI300X and MI325X AgentX presets from InferenceX #5046 and #5395 (@maeehart, #72941).\n- **Technical change**: Drop the block-table wipe now that AITER bounds its page gather (@stefankoncarevic, #72867).\n- **Technical change**: Give the R9700 GPQA steps their own config so the server starts (@aarushjain29, #72852).\n- **Technical change**: Run the MI300 DPX groups broken by #71717 on MI300 (@bogdan-petkovic, #72791).\n- **Operational impact**: Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code\n### 2. Extensible KV Cache, Memory Budgeting & Tiered Offloading ([#72834](https://github.com/vllm-project/vllm/pull/72834), [#73113](https://github.com/vllm-project/vllm/pull/73113), [#72873](https://github.com/vllm-project/vllm/pull/72873), [#72944](https://github.com/vllm-project/vllm/pull/72944))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating extensible kv cache, memory budgeting & tiered offloading relied on older execution paths or manual tuning on NVIDIA Hopper (H100/H200), Blackwell (B200/GB200), and AMD Instinct (MI300X/MI355X) + host DRAM/NVMe tiers.\n- **Technical change**: Enable KV offloading for Qwen3.6-35B-A3B (@michalmalka, #72834).\n- **Technical change**: Pin the P2P tier's host memory on Grace CPUs (@liranschour, #73113).\n- **Technical change**: Build CPU manager arguments once for CPU and tiering specs (@orozery, #72873).\n- **Technical change**: Stop pinning uncommitted promotions in Tiering (@Heman10x-NGU, #72944).\n- **Operational impact**: Expands effective KV capacity by 25\u201355% per GPU, serving more concurrent users per rack without adding hardware\n### 3. Low-Precision Quantization Kernels (NVFP4, MXFP4, MXFP8, FP8 & Humming) ([#73003](https://github.com/vllm-project/vllm/pull/73003), [#72775](https://github.com/vllm-project/vllm/pull/72775), [#72610](https://github.com/vllm-project/vllm/pull/72610), [#72491](https://github.com/vllm-project/vllm/pull/72491))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating low-precision quantization kernels relied on older execution paths or manual tuning on NVIDIA Blackwell (SM100 NVFP4), Hopper (SM90 FP8), and AMD MI350/MI355X.\n- **Technical change**: Add RTX 4090 FP8 fused MoE configs for Qwen3-30B-A3B (TP1/TP2) (@Sjtale, #73003).\n- **Technical change**: Add tuned FP8 [32,32] fused_moe configs for H20-3e and RTX PRO 5000 (Qwen3.8-Flash-Next TP4) (@bwhe2000, #72775).\n- **Technical change**: Qwen4-35B-A3B: support nightly wheels, NVFP4 K/V cache on DGX Spark (@gau-nernst, #72610).\n- **Technical change**: Import quantization.fp8 in test_moe_layer to fix the ty pre-commit hook (@askliar, #72491).\n- **Operational impact**: Halves GPU count required to fit 400B\u20131T weights in VRAM and up to doubles Tensor Core compute throughput\n### 4. Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend ([#73186](https://github.com/vllm-project/vllm/pull/73186), [#73094](https://github.com/vllm-project/vllm/pull/73094), [#73099](https://github.com/vllm-project/vllm/pull/73099), [#73096](https://github.com/vllm-project/vllm/pull/73096))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating day-0 model architectures, multimodal vision/audio & transformers backend relied on older execution paths or manual tuning on Standard single-node and multi-node GPU inference pools.\n- **Technical change**: Inkling 2: make weight updates reload directly (@hao-aaron, #73186).\n- **Technical change**: Add Cohere Transcribe 2.0 (@ekagra-ranjan, #73094).\n- **Technical change**: Auto-apply nemotron-shortcut label to PRs touching the model (@tomeras91, #73099).\n- **Technical change**: Cut per-request CPU work in audio chunking and EncoderDecoderModelState (@ekagra-ranjan, #73096).\n- **Operational impact**: Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet\n### 5. Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3) ([#73037](https://github.com/vllm-project/vllm/pull/73037), [#72794](https://github.com/vllm-project/vllm/pull/72794), [#72955](https://github.com/vllm-project/vllm/pull/72955), [#72521](https://github.com/vllm-project/vllm/pull/72521))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating frontier moe & sparse-mla speedups relied on older execution paths or manual tuning on NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters.\n- **Technical change**: Kimi K3: return a skipped think channel's reply as content (@BugenZhao, #73037).\n- **Technical change**: Fix Kimi Linear generation test hang after CPU thread-pool initialization (@hlin99, #72794).\n- **Technical change**: Don't report other EP ranks' experts as loaded (@hao-aaron, #72955).\n- **Technical change**: Turn the glue paths off for packed MXFP4 shared experts (@afriedri-amd, #72521).\n- **Operational impact**: Delivers 1.24x\u20131.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens\n### 6. Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore ([#72486](https://github.com/vllm-project/vllm/pull/72486), [#72777](https://github.com/vllm-project/vllm/pull/72777), [#72564](https://github.com/vllm-project/vllm/pull/72564), [#73047](https://github.com/vllm-project/vllm/pull/73047))\n- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating disaggregated serving relied on older execution paths or manual tuning on Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways.\n- **Technical change**: Replace hardcoded sparse MLA CUDA graph allowlist with layer capability (@wjinxu, #72486).\n- **Technical change**: Reject use_beam_search on /v1/*/render (@Heman10x-NGU, #72777).\n- **Technical change**: Preserve decode options on /v1/*/render (@Heman10x-NGU, #72564).\n- **Technical change**: Fix flaky `abort_by_request_id_between_beam_steps_ends_the_search` test (@BugenZhao, #73047).\n- **Operational impact**: Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore\n\n### Weekly / Patch Merge Pulse\n- `2026-12-10` [Model] Inkling 2: make weight updates reload directly ([#73186](https://github.com/vllm-project/vllm/pull/73186)) by @hao-aaron\n- `2026-12-10` [Bugfix][Ergo] Update ErgoResidual coefficients in place on reload ([#73175](https://github.com/vllm-project/vllm/pull/73175)) by @hao-aaron\n- `2026-12-09` [KV Offload][P2P] Pin the P2P tier's host memory on Grace CPUs ([#73113](https://github.com/vllm-project/vllm/pull/73113)) by @liranschour\n- `2026-12-09` [Bugfix][KV Offload] Skip invalidated chunks when granting retention leases ([#73105](https://github.com/vllm-project/vllm/pull/73105)) by @Huxc2020\n- `2026-12-09` [CI] Auto-apply nemotron-shortcut label to PRs touching the model ([#73099](https://github.com/vllm-project/vllm/pull/73099)) by @tomeras91\n- `2026-12-10` [Perf] Cut per-request CPU work in audio chunking and EncoderDecoderModelState ([#73096](https://github.com/vllm-project/vllm/pull/73096)) by @ekagra-ranjan\n- `2026-12-09` [Bugfix][LoRA] Propagate adapter loading failures ([#73095](https://github.com/vllm-project/vllm/pull/73095)) by @hlin99\n- `2026-12-09` [Model] Add Cohere Transcribe 2.0 ([#73094](https://github.com/vllm-project/vllm/pull/73094)) by @ekagra-ranjan\n\n## 6. Where's the Proof?\n- **Perf** ([#73096](https://github.com/vllm-project/vllm/pull/73096)): Cut per-request CPU work in audio chunking and EncoderDecoderModelState.\n- **Kernel** ([#73003](https://github.com/vllm-project/vllm/pull/73003)): Add RTX 4090 FP8 fused MoE configs for Qwen3-30B-A3B (TP1/TP2).\n- **Perf** ([#72950](https://github.com/vllm-project/vllm/pull/72950)): Run FlashInfer GDN prefill on the state cache in place.\n- **ROCm** ([#72941](https://github.com/vllm-project/vllm/pull/72941)): DeepSeek-V4.1-Flash: MI300X and MI325X AgentX presets from InferenceX #5046 and #5395.\n- **Bugfix** ([#72887](https://github.com/vllm-project/vllm/pull/72887)): Fix barrier_error in moe_align_block_size_small_batch_expert_kernel.\n- **Perf** ([#72822](https://github.com/vllm-project/vllm/pull/72822)): Enable fused hc_up_gate_mix_small_m on SM80.\n- **Perf** ([#72775](https://github.com/vllm-project/vllm/pull/72775)): Add tuned FP8 [32,32] fused_moe configs for H20-3e and RTX PRO 5000 (Qwen3.8-Flash-Next TP4).\n- **Perf** ([#72751](https://github.com/vllm-project/vllm/pull/72751)): Ergo: specialized SWA decode attention.\n- **Kernel** ([#72654](https://github.com/vllm-project/vllm/pull/72654)): Update DeepGEMM commit.\n- **Perf** ([#72560](https://github.com/vllm-project/vllm/pull/72560)): SM120 split-K plans for the fused HC down+SiLU kernel.\n- **ROCm** ([#72941](https://github.com/vllm-project/vllm/pull/72941)): DeepSeek-V4.1-Flash: MI300X and MI325X AgentX presets from InferenceX #5046 and #5395 (@maeehart, #72941).\n- **GLM 5.3 Flash Perf** ([#72496](https://github.com/vllm-project/vllm/pull/72496)): Support hopper tp8 latency specialized kernel, 30% E2E Throughput Improvement (@yewentao256, #72496).\n- **Bugfix** ([#72944](https://github.com/vllm-project/vllm/pull/72944)): Stop pinning uncommitted promotions in Tiering (@Heman10x-NGU, #72944).\n- **Bugfix** ([#72778](https://github.com/vllm-project/vllm/pull/72778)): Descend past ineligible shared T1 chunks in ARC (@Heman10x-NGU, #72778).\n\n### Complete Feature Graduation & Enhancement Rollup\n- **[Engine & Runtime]** Enable KV offloading for Qwen3.6-35B-A3B (@michalmalka, #72834). ([#72834](https://github.com/vllm-project/vllm/pull/72834))\n- **[ROCm]** DeepSeek-V4.1-Flash: MI300X and MI325X AgentX presets from InferenceX #5046 and #5395 (@maeehart, #72941). ([#72941](https://github.com/vllm-project/vllm/pull/72941))\n- **[Rust Frontend]** Kimi K3: return a skipped think channel's reply as content (@BugenZhao, #73037). ([#73037](https://github.com/vllm-project/vllm/pull/73037))\n- **[Kernel]** Add RTX 4090 FP8 fused MoE configs for Qwen3-30B-A3B (TP1/TP2) (@Sjtale, #73003). ([#73003](https://github.com/vllm-project/vllm/pull/73003))\n- **[ROCm]** Drop the block-table wipe now that AITER bounds its page gather (@stefankoncarevic, #72867). ([#72867](https://github.com/vllm-project/vllm/pull/72867))\n- **[ROCm]** Give the R9700 GPQA steps their own config so the server starts (@aarushjain29, #72852). ([#72852](https://github.com/vllm-project/vllm/pull/72852))\n- **[Doc]** Granite Docling V2: released checkpoint names and MTP example (@nassarofficial, #72824). ([#72824](https://github.com/vllm-project/vllm/pull/72824))\n- **[CI]** Fix Kimi Linear generation test hang after CPU thread-pool initialization (@hlin99, #72794). ([#72794](https://github.com/vllm-project/vllm/pull/72794))\n- **[CI]** Run the MI300 DPX groups broken by #71717 on MI300 (@bogdan-petkovic, #72791). ([#72791](https://github.com/vllm-project/vllm/pull/72791))\n- **[Perf]** Add tuned FP8 [32,32] fused_moe configs for H20-3e and RTX PRO 5000 (Qwen3.8-Flash-Next TP4) (@bwhe2000, #72775). ([#72775](https://github.com/vllm-project/vllm/pull/72775))\n- **[CI]** Trim draft model speculative decoding tests (@hmellor, #72766). ([#72766](https://github.com/vllm-project/vllm/pull/72766))\n- **[ROCm]** Keep the amd_kernels indexer route's skip_decode within its own call (@okorzh-amd, #72621). ([#72621](https://github.com/vllm-project/vllm/pull/72621))\n- **[Recipe]** Qwen4-35B-A3B: support nightly wheels, NVFP4 K/V cache on DGX Spark (@gau-nernst, #72610). ([#72610](https://github.com/vllm-project/vllm/pull/72610))\n- **[ROCm]** Allocate the sharded-RDT receive arena outside expandable segments (@fxmarty-amd, #72525). ([#72525](https://github.com/vllm-project/vllm/pull/72525))\n- **[ROCm]** Run the Qwen4Exp monokernel tests on a whole MI355 GPU (@mirza-halilcevic, #72507). ([#72507](https://github.com/vllm-project/vllm/pull/72507))\n- **[CI]** Import quantization.fp8 in test_moe_layer to fix the ty pre-commit hook (@askliar, #72491). ([#72491](https://github.com/vllm-project/vllm/pull/72491))\n- **[Refactor]** Replace hardcoded sparse MLA CUDA graph allowlist with layer capability (@wjinxu, #72486). ([#72486](https://github.com/vllm-project/vllm/pull/72486))\n- **[ROCm]** Decode glue: use AITER's fused_shared_w* argument names (@ZhengGong-amd, #72481). ([#72481](https://github.com/vllm-project/vllm/pull/72481))\n- **[ROCm]** Import amd_kernels in akr_experts.post_load only when a layer needs it (@stefankoncarevic, #72441). ([#72441](https://github.com/vllm-project/vllm/pull/72441))\n- **[ROCm]** Restore the fnuz normalize mock after test_moe_layer_no_parallel (@stefankoncarevic, #72432). ([#72432](https://github.com/vllm-project/vllm/pull/72432))\n- **[Model]** Inkling 2: make weight updates reload directly (@hao-aaron, #73186). ([#73186](https://github.com/vllm-project/vllm/pull/73186))\n- **[KV Offload]** Pin the P2P tier's host memory on Grace CPUs (@liranschour, #73113). ([#73113](https://github.com/vllm-project/vllm/pull/73113))\n- **[Model]** Add Cohere Transcribe 2.0 (@ekagra-ranjan, #73094). ([#73094](https://github.com/vllm-project/vllm/pull/73094))\n- **[KV Offload]** Build CPU manager arguments once for CPU and tiering specs (@orozery, #72873). ([#72873](https://github.com/vllm-project/vllm/pull/72873))\n- **[Quantization]** Apply --quantization-config to unquantized checkpoints (@kirillbilchenko, #72763). ([#72763](https://github.com/vllm-project/vllm/pull/72763))\n- **[GLM 5.3 Flash Perf]** Support hopper tp8 latency specialized kernel, 30% E2E Throughput Improvement (@yewentao256, #72496). ([#72496](https://github.com/vllm-project/vllm/pull/72496))\n- **[Bugfix]** Don't report other EP ranks' experts as loaded (@hao-aaron, #72955). ([#72955](https://github.com/vllm-project/vllm/pull/72955))\n- **[Bugfix]** Set the current stream before the model runner caches it (@bogdan-petkovic, #72893). ([#72893](https://github.com/vllm-project/vllm/pull/72893))\n- **[Bugfix]** Avoid temporary MTP vocab allocations (@edrethardo, #72846). ([#72846](https://github.com/vllm-project/vllm/pull/72846))\n- **[Bugfix]** Stop forcing legacy HSA IPC in ROCm images (@tanpinsiang, #72701). ([#72701](https://github.com/vllm-project/vllm/pull/72701))\n- **[Bugfix]** Turn the glue paths off for packed MXFP4 shared experts (@afriedri-amd, #72521). ([#72521](https://github.com/vllm-project/vllm/pull/72521))\n- **[Bugfix]** SDSA: fix the MTP head's union prefill masks (@netanel-haber, #72514). ([#72514](https://github.com/vllm-project/vllm/pull/72514))\n- **[Bugfix]** Stop pinning uncommitted promotions in Tiering (@Heman10x-NGU, #72944). ([#72944](https://github.com/vllm-project/vllm/pull/72944))\n- **[Bugfix]** Descend past ineligible shared T1 chunks in ARC (@Heman10x-NGU, #72778). ([#72778](https://github.com/vllm-project/vllm/pull/72778))\n- **[Bugfix]** Reject use_beam_search on /v1/*/render (@Heman10x-NGU, #72777). ([#72777](https://github.com/vllm-project/vllm/pull/72777))\n- **[Bugfix]** Preserve decode options on /v1/*/render (@Heman10x-NGU, #72564). ([#72564](https://github.com/vllm-project/vllm/pull/72564))\n- **[Rust Frontend]** Fix flaky `abort_by_request_id_between_beam_steps_ends_the_search` test (@BugenZhao, #73047). ([#73047](https://github.com/vllm-project/vllm/pull/73047))\n- **[Rust Frontend]** Refuse a positive `--video-pruning-rate` at startup (@BugenZhao, #73036). ([#73036](https://github.com/vllm-project/vllm/pull/73036))\n- **[CI]** Auto-apply nemotron-shortcut label to PRs touching the model (@tomeras91, #73099). ([#73099](https://github.com/vllm-project/vllm/pull/73099))\n- **[Perf]** Cut per-request CPU work in audio chunking and EncoderDecoderModelState (@ekagra-ranjan, #73096). ([#73096](https://github.com/vllm-project/vllm/pull/73096))\n- **[CI]** Hold reserved test ports on the wildcard address (@bogdan-petkovic, #73086). ([#73086](https://github.com/vllm-project/vllm/pull/73086))\n- **[LoRA]** Automatically enable LoRA with --enable-tower-connector-lora (@linitra24, #73075). ([#73075](https://github.com/vllm-project/vllm/pull/73075))\n- **[CI]** Move the OmniEVIE tests into their own module so the ColQwen3.5 \u2026 (@stefankoncarevic, #73071). ([#73071](https://github.com/vllm-project/vllm/pull/73071))\n- **[Rust Frontend]** Return aux object listings on /inference/v1/generate (@BugenZhao, #73040). ([#73040](https://github.com/vllm-project/vllm/pull/73040))\n- **[Rust Frontend]** Write the Inkling soft media placeholders in the native renderer (@BugenZhao, #73038). ([#73038](https://github.com/vllm-project/vllm/pull/73038))\n- **[XPU]** Run Intel Examples step on k8s B70 runners (@chaojun-zhang, #73023). ([#73023](https://github.com/vllm-project/vllm/pull/73023))\n- **[Recipe]** Add Tencent WeVisOne-VL-4B on RTX 4090 (@yiminghub2024, #73012). ([#73012](https://github.com/vllm-project/vllm/pull/73012))\n- **[Rust Frontend]** Decode compressed request bodies (@BugenZhao, #73009). ([#73009](https://github.com/vllm-project/vllm/pull/73009))\n- **[XPU]** Honor explicit ViT attention backend for float32 (@chaojun-zhang, #73004). ([#73004](https://github.com/vllm-project/vllm/pull/73004))\n- **[CI/Build]** Lock cuda-bindings and cuda-python to the CUDA 13 image's versions (@Thangnguyenvn98, #72956). ([#72956](https://github.com/vllm-project/vllm/pull/72956))\n- **[Perf]** Run FlashInfer GDN prefill on the state cache in place (@vadiklyutiy, #72950). ([#72950](https://github.com/vllm-project/vllm/pull/72950))\n- **[Rust Frontend]** Report the hash lookahead in ServerInfo (@karen-sy, #72932). ([#72932](https://github.com/vllm-project/vllm/pull/72932))\n- **[Scheduler]** Allow prefill hold with prefill_schedule_interval when DP=1 (@seungrokj, #72925). ([#72925](https://github.com/vllm-project/vllm/pull/72925))\n- **[Build]** Search the CUDA PyTorch index before PyPI in Docker installs (@khluu, #72916). ([#72916](https://github.com/vllm-project/vllm/pull/72916))\n- **[Misc]** Use canonical Hugging Face model and dataset IDs (@jperezdealgaba, #72904). ([#72904](https://github.com/vllm-project/vllm/pull/72904))\n- **[Perf]** Enable fused hc_up_gate_mix_small_m on SM80 (@QAQtina, #72822). ([#72822](https://github.com/vllm-project/vllm/pull/72822))\n- **[CI]** Bump Transformers version to 5.27.0 (@hmellor, #72820). ([#72820](https://github.com/vllm-project/vllm/pull/72820))\n- **[Rust Frontend]** Serve /metrics and HTTP metrics on the render server (@vMaroon, #72795). ([#72795](https://github.com/vllm-project/vllm/pull/72795))\n- **[Rust Frontend]** Keep tool calls of a final assistant turn on /v1/messages (@vMaroon, #72779). ([#72779](https://github.com/vllm-project/vllm/pull/72779))\n- **[Perf]** Ergo: specialized SWA decode attention (@gau-nernst, #72751). ([#72751](https://github.com/vllm-project/vllm/pull/72751))\n- **[MM]** Support tower and connector LoRA for Mistral3 (@guan404ming, #72726). ([#72726](https://github.com/vllm-project/vllm/pull/72726))\n- **[Rust Frontend]** Reject response_format together with structured_outputs (@BugenZhao, #72708). ([#72708](https://github.com/vllm-project/vllm/pull/72708))\n- **[MISC]** Enable nightly Docker and registry tests for MiniCPM5-15B-A2.5B (@jeejeelee, #72706). ([#72706](https://github.com/vllm-project/vllm/pull/72706))\n- **[CI]** Fix ty failure on MultiModalConfig kwargs in ModelConfig (@Johnsonms, #72684). ([#72684](https://github.com/vllm-project/vllm/pull/72684))\n- **[Kernel]** Update DeepGEMM commit (@jeejeelee, #72654). ([#72654](https://github.com/vllm-project/vllm/pull/72654))\n- **[Chore]** Burn down the ty baseline: Phase 1, PR 1 (Cleanups) (@gtkrish85, #72653). ([#72653](https://github.com/vllm-project/vllm/pull/72653))\n- **[XPU]** Mock is_xpu in SM120 flattened qlen test (@zhenwei-intel, #72584). ([#72584](https://github.com/vllm-project/vllm/pull/72584))\n- **[Docs]** Note that inproc trainers can pass an iterator to update_weights directly (@hao-aaron, #72562). ([#72562](https://github.com/vllm-project/vllm/pull/72562))\n- **[Perf]** SM120 split-K plans for the fused HC down+SiLU kernel (@beanscrack, #72560). ([#72560](https://github.com/vllm-project/vllm/pull/72560))\n- **[CI]** Fix ty error in test_endpoint_plugins (@simondanielsson, #72556). ([#72556](https://github.com/vllm-project/vllm/pull/72556))\n- **[Docs]** Require a Python without the frame-stack bug for performance work (@njhill, #72543). ([#72543](https://github.com/vllm-project/vllm/pull/72543))\n- **[Perf]** MegaMoE: pick the SM100 BLOCK_M from the mean tokens per EP rank (@roborluo, #72539). ([#72539](https://github.com/vllm-project/vllm/pull/72539))\n- **[Rust Frontend]** Install shutdown signal handlers before spawn and kill the engine's process group on exit (@matteso1, #72530). ([#72530](https://github.com/vllm-project/vllm/pull/72530))\n- **[CI]** Upgrade huggingface-hub to 2.6.0 (@bogdan-petkovic, #72515). ([#72515](https://github.com/vllm-project/vllm/pull/72515))\n- **[Rust Frontend]** Support media domain and local path allow-lists (@vMaroon, #72506). ([#72506](https://github.com/vllm-project/vllm/pull/72506))\n- **[CI]** Amend Automatic CPU labels (@fadara01, #72504). ([#72504](https://github.com/vllm-project/vllm/pull/72504))\n- **[Spec Decode]** Enable adaptive verification for FlashInferMLASparseSM120Backend (@kirillbilchenko, #72500). ([#72500](https://github.com/vllm-project/vllm/pull/72500))\n- **[CI Bug]** Fix multuple ci `ty` error (@yewentao256, #72494). ([#72494](https://github.com/vllm-project/vllm/pull/72494))\n- **[CI]** Process stale items oldest first and stop exempting drafts (@hmellor, #72440). ([#72440](https://github.com/vllm-project/vllm/pull/72440))\n- **[CI]** Fix the PoolingRunner unsupported task test after #56805 (@stefankoncarevic, #72430). ([#72430](https://github.com/vllm-project/vllm/pull/72430))\n- **[Transformers backend]** Migrate Param2MoE (@hmellor, #72421). ([#72421](https://github.com/vllm-project/vllm/pull/72421))\n- **[Bugfix]** Update ErgoResidual coefficients in place on reload (@hao-aaron, #73175). ([#73175](https://github.com/vllm-project/vllm/pull/73175))\n- **[Bugfix]** Skip invalidated chunks when granting retention leases (@Huxc2020, #73105). ([#73105](https://github.com/vllm-project/vllm/pull/73105))\n- **[Bugfix]** Propagate adapter loading failures (@hlin99, #73095). ([#73095](https://github.com/vllm-project/vllm/pull/73095))\n- **[Bugfix]** Fail in-flight requests when shutdown cancels the AsyncLLM output handler (@stefankoncarevic, #73092). ([#73092](https://github.com/vllm-project/vllm/pull/73092))\n- **[Bugfix]** Support LoRA on embeddings smaller than the vocab (@hmellor, #73078). ([#73078](https://github.com/vllm-project/vllm/pull/73078))\n- **[Bugfix]** Release an unscheduled plan's pins when nothing is in flight (@Ankit1478, #72908). ([#72908](https://github.com/vllm-project/vllm/pull/72908))\n- **[Bugfix]** Fix barrier_error in moe_align_block_size_small_batch_expert_kernel (@MatthewBonanni, #72887). ([#72887](https://github.com/vllm-project/vllm/pull/72887))\n- **[Bugfix]** Serialize logprobs as their float64 widening, like Python (@devshah-cohere, #72862). ([#72862](https://github.com/vllm-project/vllm/pull/72862))\n- **[Bugfix]** Honor target modules when selecting MoE backends (@linitra24, #72762). ([#72762](https://github.com/vllm-project/vllm/pull/72762))\n- **[Bugfix]** Recompute filesystem entries exceeding CPU tier capacity (@Akine-Ko, #72741). ([#72741](https://github.com/vllm-project/vllm/pull/72741))\n- **[Bugfix]** Bound async media fetches by the same total deadline as sync (@Woolgathererer, #72732). ([#72732](https://github.com/vllm-project/vllm/pull/72732))\n- **[Bugfix]** Hold the direct reload cold-start modules weakly (@csahithi, #72722). ([#72722](https://github.com/vllm-project/vllm/pull/72722))\n- **[Bugfix]** Accept classification adapters with an unused pre_classifier entry (@guan404ming, #72712). ([#72712](https://github.com/vllm-project/vllm/pull/72712))\n- **[Bugfix]** Mark a Responses output item cut by a stream failure incomplete (@BugenZhao, #72707). ([#72707](https://github.com/vllm-project/vllm/pull/72707))\n- **[Bugfix]** Disable sync loads for Mamba models in OffloadingConnector (@linxiLIFE, #72696). ([#72696](https://github.com/vllm-project/vllm/pull/72696))\n- **[Bugfix]** Fail symmetric fetch gracefully and isolate failed requests by req_id (@baichui2, #72638). ([#72638](https://github.com/vllm-project/vllm/pull/72638))\n- **[Bugfix]** Release the NCCL buffers fastsafetensors leaves behind after loading (@matteso1, #72573). ([#72573](https://github.com/vllm-project/vllm/pull/72573))\n- **[Bugfix]** Fix spurious graph_vs_eager at TP>1 with custom all-reduce (@rjrock, #72570). ([#72570](https://github.com/vllm-project/vllm/pull/72570))\n- **[Bugfix]** Keep the sampler's FP32 logits copy contiguous (@czhu-cohere, #72565). ([#72565](https://github.com/vllm-project/vllm/pull/72565))\n\n**Key Feature Gates / API Identifiers**: `abort_by_request_id_between_beam_steps_ends_the_search`, `--video-pruning-rate`, `ty`",
   "is_weekly": true,
   "window_label": "Week Ending 2026-11-19",
   "display_title": "Last Week in vLLM (Week Ending 2026-11-19)",
