@@ -24,9 +24,9 @@ We evaluated six progressive release-translation architectures (`v0_naive_baseli
 | `v0_naive_baseline` | 47.4% | 17.1% | 100.0% | 33.1% | 0.0% | 98.2% | 16.6% | **44.6%** |
 | `v1_five_part_template` | 52.4% | 69.9% | 100.0% | 52.2% | 72.6% | 97.5% | 16.6% | **65.3%** |
 | `v2_salience_and_risk_ranker` | 63.8% | 79.8% | 100.0% | 70.6% | 80.4% | 97.4% | 15.4% | **73.0%** |
-| `v3_clustered_synthesis` | 83.4% | 87.1% | 100.0% | 95.1% | 93.3% | 95.0% | 13.1% | **83.1%** |
-| `v4_adoption_engine` | 95.0% | 100.0% | 100.0% | 100.0% | 97.0% | 94.7% | 0.0% | **88.0%** |
-| `v5_progressive_clarity_engine` | 93.7% | 100.0% | 100.0% | 100.0% | 97.0% | 94.9% | 99.0% | **97.7%** |
+| `v3_clustered_synthesis` | 85.6% | 87.1% | 100.0% | 95.1% | 92.8% | 95.0% | 13.1% | **83.5%** |
+| `v4_adoption_engine` | 95.0% | 100.0% | 100.0% | 100.0% | 96.9% | 94.7% | 0.0% | **88.0%** |
+| `v5_progressive_clarity_engine` | 93.7% | 100.0% | 100.0% | 100.0% | 96.9% | 94.9% | 99.0% | **97.6%** |
 
 ## 4. Structural Comparison: Kubernetes vs. vLLM Releases
 
