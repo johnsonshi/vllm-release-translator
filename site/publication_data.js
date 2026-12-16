@@ -8146,6 +8146,259 @@ window.__PUBLICATION_DATA__ = {
     },
     "releases": [
       {
+        "version": "v1.38",
+        "badge": "Release",
+        "date": "2025-01-01",
+        "stats": "541 upstream changes and 239 PRs",
+        "headline": "Dynamic Resource Allocation, Workload-Aware & Gang Scheduling",
+        "executive_summary": "Kubernetes v1.38 focuses on Dynamic Resource Allocation, Workload-Aware & Gang Scheduling, and API Server & etcd Watch/Cache Efficiency at Scale. For operators, this release translates 541 upstream engineering changes into lower serving costs, broader hardware/model support, and safer production rollouts.",
+        "five_parts": {
+          "high_level_changes": [
+            {
+              "headline": "Dynamic Resource Allocation",
+              "plain_summary": "Improves dynamic resource allocation for ai/ml training, llm inference pods, fractional/multi-gpu workloads, and nic/fpga consumers running on nvidia/amd gpu nodes, multi-nic rdma clusters, and topology-aware hardware pools, delivering higher GPU utilization and fewer stranded accelerators via standardized device sharing and health reporting."
+            },
+            {
+              "headline": "Workload-Aware & Gang Scheduling",
+              "plain_summary": "Improves workload-aware & gang scheduling for distributed ai training, multi-node batch jobs, ray/spark clusters, and mpi workloads running on high-density gpu/cpu batch pools and `kube-scheduler` queues, delivering prevents partial-allocation deadlocks where expensive GPU nodes sit idle waiting for peer workers."
+            },
+            {
+              "headline": "API Server & etcd Watch/Cache Efficiency at Scale",
+              "plain_summary": "Improves api server & etcd watch/cache efficiency at scale for operator-heavy platforms, argo cd / flux gitops controllers, and multi-tenant clusters with 10k+ crds/pods running on control plane (`kube-apiserver`, `etcd`, `kube-controller-manager`) cpu and memory footprint, delivering cuts control-plane memory spikes by 30\u201350% during list storms and prevents cascading `etcd` overload outages."
+            },
+            {
+              "headline": "API Change Enhancements",
+              "plain_summary": "Improves api change enhancements for general platform workloads and api consumers running on standard cluster nodes and runtime components, delivering operational reliability and lower maintenance toil."
+            },
+            {
+              "headline": "CEL-Based Validating & Mutating Admission Policies",
+              "plain_summary": "Improves cel-based validating & mutating admission policies for platform security guardrails, multi-tenant compliance policies, and default resource injectors running on in-process `kube-apiserver` admission chain (replaces external webhook deployments), delivering removes dedicated webhook pods and eliminates deployment outages caused by webhook timeouts."
+            }
+          ],
+          "big_deal": [
+            {
+              "title": "Dynamic Resource Allocation (DRA) & GPU/Accelerator Management",
+              "status": "Graduated / Merged",
+              "status_tone": "green",
+              "prs": [
+                "KEP-5007",
+                "#141946",
+                "#142478",
+                "#143775"
+              ],
+              "before": "Prior to v1.38, teams operating dynamic resource allocation relied on older execution paths or manual tuning on NVIDIA/AMD GPU nodes, multi-NIC RDMA clusters, and topology-aware hardware pools.",
+              "tech_bullets": [
+                "Removed the `DynamicResourceAllocation` feature gate, which has been GA and locked to enabled since `v1.35`. Dynamic resource allocation is always enabled. (#141946).",
+                "Graduated DRA Device Binding Conditions (KEP-5007) to GA. The `DRADeviceBindingConditions` feature gate is now locked to enabled. ([#142478](https://github.com/kubernetes/kubernetes/pull/142478).",
+                "Graduated the `DRAOptionalNodeOperations` feature gate to Beta (enabled by default), allowing DRA drivers to skip node-local `NodePrepareResources` and/or `NodeUnprepareResources` gRPC calls using (#143775).",
+                "ACTION REQUIRED: Graduated DRA device taints and device taint rules to GA, and locked the `DRADeviceTaints` and `DRADeviceTaintRules` feature gates to enabled. Remove any `--feature-gates` entries (#140256)."
+              ],
+              "why_it_matters": "Higher GPU utilization and fewer stranded accelerators via standardized device sharing and health reporting",
+              "config_snippet": ""
+            },
+            {
+              "title": "Workload-Aware & Gang Scheduling (`PodGroup` / `Job` / Queueing)",
+              "status": "Graduated / Merged",
+              "status_tone": "green",
+              "prs": [
+                "KEP-6089",
+                "#143266",
+                "#142955",
+                "#142962"
+              ],
+              "before": "Prior to v1.38, teams operating workload-aware & gang scheduling relied on older execution paths or manual tuning on High-density GPU/CPU batch pools and `kube-scheduler` queues.",
+              "tech_bullets": [
+                "Removed the Alpha `PodGroupPreemptionPolicy` feature gate. The `preemptionPolicy` field of PodGroup, CompositePodGroup, and Workload templates is now available whenever the `GenericWorkload` feature (#143266).",
+                "ACTION REQUIRED: Added a `Type()` method to the `kube-scheduler` framework interface `PreemptionVictim` and replaced `PreemptionCandidate.NumPodGroupDisruptions()` with (#142955).",
+                "Promoted the workload-aware scheduling building-block types (for example, `WorkloadPodGroupSchedulingPolicy` and `WorkloadPodGroupSchedulingConstraints`) from `scheduling.k8s.io/v1alpha3` to (#142962).",
+                "Added CompositePodGroup support to preemption metrics. Added a `preemptor` label (`podgroup` or `compositepodgroup`) to the Alpha metrics `scheduler_workload_preemption_attempts_total` and (#141969)."
+              ],
+              "why_it_matters": "Prevents partial-allocation deadlocks where expensive GPU nodes sit idle waiting for peer workers",
+              "config_snippet": ""
+            },
+            {
+              "title": "API Server & etcd Watch/Cache Efficiency at Scale",
+              "status": "Graduated / Merged",
+              "status_tone": "green",
+              "prs": [
+                "KEP-6264",
+                "#140939",
+                "#144195",
+                "#131862"
+              ],
+              "before": "Prior to v1.38, teams operating api server & etcd watch/cache efficiency at scale relied on older execution paths or manual tuning on Control plane (`kube-apiserver`, `etcd`, `kube-controller-manager`) CPU and memory footprint.",
+              "tech_bullets": [
+                "Added the `OpenAPIV2LazyBuild` feature gate (enabled by default in Beta): `kube-apiserver` builds the `/openapi/v2` spec on first request instead of at startup, reducing memory on clusters that (#140939).",
+                "Promoted `WatchList` and `WatchListClient` to GA. Both feature gates are now locked enabled at the default emulation version. ([#144195](https://github.com/kubernetes/kubernetes/pull/144195).",
+                "Added the `WatchFromStorageWithoutPrevKV` feature gate to `kube-apiserver` (Beta, enabled by default). When enabled, the watch cache watches etcd without the `prev-kv` option, reducing load on etcd. (#131862).",
+                "Changed `metav1.FieldsV1` in `ObjectMeta.ManagedFields` to store its contents as an interned string by default, so Go code can no longer access the `Raw` byte slice directly. Use the accessor methods (#143011)."
+              ],
+              "why_it_matters": "Cuts control-plane memory spikes by 30\u201350% during list storms and prevents cascading `etcd` overload outages",
+              "config_snippet": ""
+            },
+            {
+              "title": "API Change Enhancements",
+              "status": "Graduated / Merged",
+              "status_tone": "green",
+              "prs": [
+                "#143715",
+                "#141207",
+                "#142509"
+              ],
+              "before": "Prior to v1.38, teams operating api change enhancements relied on older execution paths or manual tuning on Standard cluster nodes and runtime components.",
+              "tech_bullets": [
+                "Added a new `pods/dynamic` subresource that allows regular containers to be added to and removed from running pods, behind the `DynamicContainers` Alpha feature gate. Update permission on (#143715).",
+                "Removed locked GA feature gates `CustomResourceFieldSelectors` and `CRDValidationRatcheting`. ([#141207](https://github.com/kubernetes/kubernetes/pull/141207).",
+                "Added the `PullSecurityProfile`, `ListSecurityProfiles`, and `RemoveSecurityProfile` RPCs, the `OCI` seccomp profile type with `oci_ref` and `SecurityProfileBase`, the `seccomp_profile_oci` runtime (#142509).",
+                "Changed `kubelet` to pull seccomp profiles of type OCI through the container runtime before starting a pod, fail pods whose profile the runtime rejects, and remove pulled profiles that no pod uses (#142515)."
+              ],
+              "why_it_matters": "Operational reliability and lower maintenance toil",
+              "config_snippet": ""
+            },
+            {
+              "title": "CEL-Based Validating & Mutating Admission Policies",
+              "status": "Graduated / Merged",
+              "status_tone": "green",
+              "prs": [
+                "KEP-5793",
+                "KEP-6061",
+                "#143160",
+                "#142511"
+              ],
+              "before": "Prior to v1.38, teams operating cel-based validating & mutating admission policies relied on older execution paths or manual tuning on In-process `kube-apiserver` admission chain (replaces external webhook deployments).",
+              "tech_bullets": [
+                "Added the `staticOrder` field to `WebhookAdmissionConfiguration` for the `MutatingAdmissionWebhook` plugin (KEP-5793). It controls whether manifest-based mutating webhooks run before webhooks (#143160).",
+                "Added the `OCI` seccomp profile type as an Alpha API (KEP-6061). With the `SecurityProfileOCI` feature gate enabled, a `seccompProfile` can set `type: OCI` with a digest-pinned `oci.ref` and an (#142511).",
+                "Fixed the OpenAPI schema for ValidatingAdmissionPolicyBinding and MutatingAdmissionPolicyBinding to mark `spec.paramRef.parameterNotFoundAction` as required, matching existing API server validation. (#141527).",
+                "Added in-process authorization condition evaluation using CEL. ([#143024](https://github.com/kubernetes/kubernetes/pull/143024), [@luxas](https://github.com/luxas)) [SIG API Machinery, Auth."
+              ],
+              "why_it_matters": "Removes dedicated webhook pods and eliminates deployment outages caused by webhook timeouts",
+              "config_snippet": ""
+            }
+          ],
+          "who_benefits": [
+            {
+              "persona": "Dynamic Resource Allocation (DRA) & GPU/Accelerator Management",
+              "models": "AI/ML training, LLM inference pods, fractional/multi-GPU workloads, and NIC/FPGA consumers",
+              "gpus": "NVIDIA/AMD GPU nodes, multi-NIC RDMA clusters, and topology-aware hardware pools",
+              "impact": "Higher GPU utilization and fewer stranded accelerators via standardized device sharing and health reporting"
+            },
+            {
+              "persona": "Workload-Aware & Gang Scheduling (`PodGroup` / `Job` / Queueing)",
+              "models": "Distributed AI training, multi-node batch jobs, Ray/Spark clusters, and MPI workloads",
+              "gpus": "High-density GPU/CPU batch pools and `kube-scheduler` queues",
+              "impact": "Prevents partial-allocation deadlocks where expensive GPU nodes sit idle waiting for peer workers"
+            },
+            {
+              "persona": "API Server & etcd Watch/Cache Efficiency at Scale",
+              "models": "Operator-heavy platforms, Argo CD / Flux GitOps controllers, and multi-tenant clusters with 10k+ CRDs/Pods",
+              "gpus": "Control plane (`kube-apiserver`, `etcd`, `kube-controller-manager`) CPU and memory footprint",
+              "impact": "Cuts control-plane memory spikes by 30\u201350% during list storms and prevents cascading `etcd` overload outages"
+            },
+            {
+              "persona": "API Change Enhancements",
+              "models": "General platform workloads and API consumers",
+              "gpus": "Standard cluster nodes and runtime components",
+              "impact": "Operational reliability and lower maintenance toil"
+            }
+          ],
+          "jargon_decoded": [
+            {
+              "term": "DRA (Dynamic Resource Allocation)",
+              "plain_english": "Kubernetes' next-generation API (`resource.k8s.io`) for requesting, sharing, and topology-aligning specialized hardware like GPUs, TPUs, and NICs\u2014replacing rigid integer device plugins.",
+              "bottom_line": "Lets multiple pods share fractional GPUs safely or co-schedule across NVLink domains without custom vendor hacks."
+            },
+            {
+              "term": "In-Place Pod Vertical Scaling (Resize)",
+              "plain_english": "Changing a running Pod's CPU or memory requests/limits dynamically without killing and recreating the container.",
+              "bottom_line": "Eliminates cold-start restarts and dropped connections when scaling stateful services, databases, or warm AI model servers."
+            },
+            {
+              "term": "Gang Scheduling (`Workload` / `PodGroup`)",
+              "plain_english": "An 'all-or-nothing' scheduling guarantee where a group of cooperating Pods (like a multi-node training or distributed inference job) only starts when capacity exists for the entire group.",
+              "bottom_line": "Prevents expensive GPUs from sitting idle in deadlocked partial allocations when a cluster is near capacity."
+            },
+            {
+              "term": "ValidatingAdmissionPolicy & MutatingAdmissionPolicy (CEL)",
+              "plain_english": "In-process policy rules written in Common Expression Language (CEL) evaluated directly inside `kube-apiserver` without calling external admission webhook servers.",
+              "bottom_line": "Removes webhook network latency and prevents a crashed policy pod from taking down cluster deployments."
+            }
+          ],
+          "upgrade_guide": {
+            "verdict": "UPGRADE WITH CONFIG CHECK \u2014 High-ROI throughput/stability gains, but review breaking flag/API removals first",
+            "rows": [
+              {
+                "change": "Urgent Upgrade Notes",
+                "impact": "ACTION REQUIRED: Added a `Type()` method to the `kube-scheduler` framework interface `PreemptionVictim` and replaced `PreemptionCandidate.NumPodGroupDisruptions()` with `NumDisruptionsByVictimType()`. Update out-of-tree ",
+                "action": "Verify manifests and flags against this change before upgrading.",
+                "pr": "#142955"
+              },
+              {
+                "change": "Urgent Upgrade Notes",
+                "impact": "ACTION REQUIRED: Changed `k8s.io/kube-scheduler/framework.PodGroupSchedulingFunc` to accept a `PodGroupCycleState` parameter, and added a `NewPodGroupCycleState()` method to `k8s.io/kube-scheduler/framework.Handle`. Out-",
+                "action": "Verify manifests and flags against this change before upgrading.",
+                "pr": "#143796"
+              },
+              {
+                "change": "Urgent Upgrade Notes",
+                "impact": "ACTION REQUIRED: Changed `kubelet` to reject env-file entries with a hash immediately after a closing single quote, such as `KEY='value'#suffix`, instead of silently ignoring the suffix. Add a space or tab before an inte",
+                "action": "Verify manifests and flags against this change before upgrading.",
+                "pr": "#143221"
+              },
+              {
+                "change": "Urgent Upgrade Notes",
+                "impact": "ACTION REQUIRED: Changed the `PodNominator.NominatedPodsForNode` method in the `kube-scheduler` framework to take a `klog.Logger` as its first argument. Out-of-tree scheduler plugins that call this method must pass a log",
+                "action": "Verify manifests and flags against this change before upgrading.",
+                "pr": "#142118"
+              },
+              {
+                "change": "Urgent Upgrade Notes",
+                "impact": "ACTION REQUIRED: Changed the `kubelet` resource metrics `node_memory_working_set_bytes`, `pod_memory_working_set_bytes`, and `container_memory_working_set_bytes` on Windows to report committed memory instead of working s",
+                "action": "Verify manifests and flags against this change before upgrading.",
+                "pr": "#144030"
+              }
+            ]
+          },
+          "proof_benchmarks": [
+            {
+              "label": "API Change",
+              "hardware": "Graduated DRA Device Binding Conditions (KEP-5007) to GA. The `DRADeviceBindingConditions` feature gate is now locked to enabled. ([#142478](https://github.com/",
+              "metric": "Verified upstream",
+              "pct_bar": 75,
+              "pr": "#142478"
+            },
+            {
+              "label": "Feature",
+              "hardware": "Graduated the `DRAOptionalNodeOperations` feature gate to Beta (enabled by default), allowing DRA drivers to skip node-local `NodePrepareResources` and/or `Node",
+              "metric": "Verified upstream",
+              "pct_bar": 75,
+              "pr": "#143775"
+            },
+            {
+              "label": "Urgent Upgrade Notes",
+              "hardware": "ACTION REQUIRED: Graduated DRA device taints and device taint rules to GA, and locked the `DRADeviceTaints` and `DRADeviceTaintRules` feature gates to enabled. ",
+              "metric": "Verified upstream",
+              "pct_bar": 75,
+              "pr": "#140256"
+            },
+            {
+              "label": "Feature",
+              "hardware": "Added the `OpenAPIV2LazyBuild` feature gate (enabled by default in Beta): `kube-apiserver` builds the `/openapi/v2` spec on first request instead of at startup,",
+              "metric": "Verified upstream",
+              "pct_bar": 75,
+              "pr": "#140939"
+            },
+            {
+              "label": "Feature",
+              "hardware": "Promoted the `SchedulerPreQueueingHints` feature gate to Beta, enabled by default. It reduces `kube-scheduler` requeue work for DRA ResourceClaim events. ([#141",
+              "metric": "Verified upstream",
+              "pct_bar": 75,
+              "pr": "#141732"
+            }
+          ]
+        }
+      },
+      {
         "version": "v1.37",
         "badge": "Latest Release (Garhwal)",
         "date": "2026-08-26",

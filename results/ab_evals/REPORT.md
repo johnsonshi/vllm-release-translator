@@ -10,12 +10,12 @@ We evaluated six progressive release-translation architectures (`v0_naive_baseli
 
 | Generator Variant | Salience Recall | Risk Recall | Citation Precision | 5-Part Schema | Jargon Translation | Cluster Diversity | Anti-Blob Clarity | **Composite Score** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `v0_naive_baseline` | 15.6% | 5.3% | 97.4% | 30.1% | 0.0% | 90.3% | 20.0% | **33.4%** |
-| `v1_five_part_template` | 26.5% | 67.2% | 97.4% | 56.4% | 75.3% | 93.7% | 19.5% | **58.9%** |
-| `v2_salience_and_risk_ranker` | 35.2% | 43.2% | 100.0% | 71.4% | 92.2% | 89.1% | 20.0% | **59.7%** |
-| `v3_clustered_synthesis` | 57.8% | 100.0% | 100.0% | 97.7% | 97.5% | 94.7% | 16.8% | **80.6%** |
-| `v4_adoption_engine` | 89.6% | 100.0% | 100.0% | 100.0% | 97.6% | 94.3% | 0.0% | **86.8%** |
-| `v5_progressive_clarity_engine` | 89.6% | 100.0% | 100.0% | 100.0% | 97.6% | 94.2% | 100.0% | **96.8%** |
+| `v0_naive_baseline` | 17.8% | 5.1% | 97.4% | 30.4% | 0.0% | 90.2% | 20.0% | **34.0%** |
+| `v1_five_part_template` | 28.4% | 66.8% | 97.4% | 56.4% | 75.2% | 93.6% | 19.5% | **59.3%** |
+| `v2_salience_and_risk_ranker` | 36.9% | 42.7% | 100.0% | 71.4% | 92.1% | 89.1% | 20.0% | **60.0%** |
+| `v3_clustered_synthesis` | 58.8% | 100.0% | 100.0% | 97.8% | 97.6% | 94.7% | 16.9% | **80.8%** |
+| `v4_adoption_engine` | 89.8% | 100.0% | 100.0% | 100.0% | 97.4% | 94.3% | 0.0% | **86.8%** |
+| `v5_progressive_clarity_engine` | 89.8% | 100.0% | 100.0% | 100.0% | 97.4% | 94.2% | 100.0% | **96.8%** |
 
 ## 3. vLLM Target Benchmark (All 34 Minor Releases: v0.1.0 – v0.34.0) A/B Transfer Results
 
@@ -24,9 +24,9 @@ We evaluated six progressive release-translation architectures (`v0_naive_baseli
 | `v0_naive_baseline` | 47.4% | 17.1% | 100.0% | 33.1% | 0.0% | 98.2% | 16.6% | **44.6%** |
 | `v1_five_part_template` | 52.4% | 69.9% | 100.0% | 52.2% | 72.6% | 97.5% | 16.6% | **65.3%** |
 | `v2_salience_and_risk_ranker` | 63.8% | 79.8% | 100.0% | 70.6% | 80.4% | 97.4% | 15.4% | **73.0%** |
-| `v3_clustered_synthesis` | 84.2% | 87.1% | 100.0% | 95.1% | 92.6% | 95.0% | 13.1% | **83.2%** |
-| `v4_adoption_engine` | 95.2% | 100.0% | 100.0% | 100.0% | 96.9% | 94.7% | 0.0% | **88.1%** |
-| `v5_progressive_clarity_engine` | 93.9% | 100.0% | 100.0% | 100.0% | 96.9% | 94.9% | 99.0% | **97.7%** |
+| `v3_clustered_synthesis` | 84.8% | 87.1% | 100.0% | 95.1% | 92.2% | 95.0% | 13.1% | **83.3%** |
+| `v4_adoption_engine` | 95.0% | 100.0% | 100.0% | 100.0% | 96.4% | 94.7% | 0.0% | **88.0%** |
+| `v5_progressive_clarity_engine` | 93.7% | 100.0% | 100.0% | 100.0% | 96.4% | 94.9% | 99.0% | **97.6%** |
 
 ## 4. Structural Comparison: Kubernetes vs. vLLM Releases
 
