@@ -88,6 +88,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Multi-Vendor Accelera
 - **Operational impact**: Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore
 
 ### Weekly / Patch Merge Pulse
+- `2026-12-19` [Recipe] Add meta-models/Muse-Glimmer-1.5-30B ([#75897](https://github.com/vllm-project/vllm/pull/75897)) by @zixi-qi
 - `2026-12-19` [Refactor][Attention] Remove dead code in attention and compilation ([#75768](https://github.com/vllm-project/vllm/pull/75768)) by @ZJY0516
 - `2026-12-19` [ROCm][Docker] Bump AMD_KERNELS_TAG to v20261219.04+092b402 ([#75747](https://github.com/vllm-project/vllm/pull/75747)) by @benenzhu
 - `2026-12-19` [Feature][Multimodal] Support mm_device_do_normalize for BLIP-2 ([#75731](https://github.com/vllm-project/vllm/pull/75731)) by @nien-hui
@@ -95,7 +96,6 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Multi-Vendor Accelera
 - `2026-12-19` [Refactor] Consolidate leftover pre-MRV2 v1 modules (sample, spec_decode, worker/cp_utils) ([#75728](https://github.com/vllm-project/vllm/pull/75728)) by @njhill
 - `2026-12-19` [Revert] Restore separate GPU/CPU worker utils from #74657 ([#75727](https://github.com/vllm-project/vllm/pull/75727)) by @njhill
 - `2026-12-19` [Model] Rename Mistral Large 5 to Mistral 5 ([#75716](https://github.com/vllm-project/vllm/pull/75716)) by @mgoin
-- `2026-12-19` [Docs][Distributed] Explain how PP splits layers and sizes prefill chunks ([#75703](https://github.com/vllm-project/vllm/pull/75703)) by @xsxszab
 
 ## 6. Where's the Proof?
 - **CI** ([#75689](https://github.com/vllm-project/vllm/pull/75689)): Fix full-CI image builds with the kernel symbol map on.
@@ -107,7 +107,6 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Multi-Vendor Accelera
 - **Bugfix** ([#74935](https://github.com/vllm-project/vllm/pull/74935)): Run the MLA memory profile hooks for DeepSeek-V3.2.
 - **ROCm** ([#74922](https://github.com/vllm-project/vllm/pull/74922)): Mono: faster TP8 decode layer on gfx942 (MI300X).
 - **KV Connector** ([#74884](https://github.com/vllm-project/vllm/pull/74884)): MoRIIO WRITE: non-MLA sliding-window groups and D's prefix hit on hybrid models.
-- **Perf** ([#74881](https://github.com/vllm-project/vllm/pull/74881)): Skip unreachable dynamic draft decode CUDA graphs.
 - **Recipe** ([#75407](https://github.com/vllm-project/vllm/pull/75407)): Pin Ergo MI355X AgentX to the FP32 ReduceScatter image (@chunfangamd, #75407).
 - **Recipe** ([#75374](https://github.com/vllm-project/vllm/pull/75374)): Ergo MI355X AgentX: add the one-hour InferenceX results of #5737 (@Fangzhou-Ai, #75374).
 - **Recipe** ([#75370](https://github.com/vllm-project/vllm/pull/75370)): Ergo MI355X AgentX: image 601890f5, sharded prefill options, per-point retune (@Fangzhou-Ai, #75370).
@@ -160,6 +159,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Multi-Vendor Accelera
 - **[Rust Frontend]** Build the HY tool-call grammar on `output_grammar::arguments` (@BugenZhao, #74956). ([#74956](https://github.com/vllm-project/vllm/pull/74956))
 - **[Rust Frontend]** Read an object schema's keys through one `ObjectSchema` view (@BugenZhao, #74955). ([#74955](https://github.com/vllm-project/vllm/pull/74955))
 - **[Bugfix]** Remove GPU<->CPU syncs in ERNIE-4.5-VL (@stefankoncarevic, #75270). ([#75270](https://github.com/vllm-project/vllm/pull/75270))
+- **[Recipe]** Add meta-models/Muse-Glimmer-1.5-30B (@zixi-qi, #75897). ([#75897](https://github.com/vllm-project/vllm/pull/75897))
 - **[Revert]** Restore separate GPU/CPU worker utils from #74657 (@njhill, #75727). ([#75727](https://github.com/vllm-project/vllm/pull/75727))
 - **[Docs]** Explain how PP splits layers and sizes prefill chunks (@xsxszab, #75703). ([#75703](https://github.com/vllm-project/vllm/pull/75703))
 - **[CI]** Fix full-CI image builds with the kernel symbol map on (@Thangnguyenvn98, #75689). ([#75689](https://github.com/vllm-project/vllm/pull/75689))
@@ -187,7 +187,6 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Multi-Vendor Accelera
 - **[CI]** Lower ReplaySSM e2e memory gates from 40 GB to 24 GB (@Thangnguyenvn98, #74976). ([#74976](https://github.com/vllm-project/vllm/pull/74976))
 - **[Test]** Fix RecoverSSM CUDA graph warmup stream ordering (@hlin99, #74953). ([#74953](https://github.com/vllm-project/vllm/pull/74953))
 - **[Docs]** Update context parallel deployment user guide (@pisceskkk, #74894). ([#74894](https://github.com/vllm-project/vllm/pull/74894))
-- **[Perf]** Skip unreachable dynamic draft decode CUDA graphs (@hello-peter-tang, #74881). ([#74881](https://github.com/vllm-project/vllm/pull/74881))
 - **[Bugfix]** Avoid a GPU sync when recording early-exit draft counts (@Lei9Yang, #75613). ([#75613](https://github.com/vllm-project/vllm/pull/75613))
 - **[Bugfix]** Update callers missed by the trainer-managed pause change (@csahithi, #75543). ([#75543](https://github.com/vllm-project/vllm/pull/75543))
 - **[Bugfix]** Skip prompt embeddings in CPU encoder cache saves (@BBAAAWWWEEK, #75536). ([#75536](https://github.com/vllm-project/vllm/pull/75536))
