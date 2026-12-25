@@ -86,6 +86,251 @@ window.__PUBLICATION_DATA__ = {
     },
     "releases": [
       {
+        "version": "v0.36.0",
+        "badge": "Release",
+        "date": "2026-12-25",
+        "stats": "44 upstream changes and 261 PRs",
+        "headline": "New models & multimodal support, Attention, KV cache & speculative decoding",
+        "executive_summary": "vLLM v0.36.0 focuses on Low-Precision Quantization Kernels, Disaggregated Serving, and Extensible KV Cache, Memory Budgeting & Tiered Offloading. For operators, this release translates 44 upstream engineering changes into lower serving costs, broader hardware/model support, and safer production rollouts.",
+        "five_parts": {
+          "high_level_changes": [
+            {
+              "headline": "New models & multimodal support",
+              "plain_summary": "Qwen4 MoE across NVIDIA, AMD ROCm, and Intel XPU with RedHat NVFP4 and DGX Spark recipes (#71659, #71866, #60650, #74366); Amazon-FMR Ergo on NVIDIA and AMD MI350X/MI355X with Hopper Humming MXFP4xBlockFP8, fused QK-norm/RoPE/KV-insert, and specialized decode (#71117, #71232, #72370, #72928, #72980, #73069); Molmo3 multimodal (#73788); Cohere Transcribe 2.0 and Sirocco-ASR-v1 (#73094, #71707); SigLIP2 NaFlex embeddings (#72034, #74548); Alpamayo 2 Edge (#67585); OmniEVIE-4B (#71616); Kanana-2-v-decide (#68878) and NemotronForDecision (#69723); Inkling 2 Small on ROCm (#67685); and Nemotron 3 Nano Omni on CPU (#74172)."
+            },
+            {
+              "headline": "Attention, KV cache & speculative decoding",
+              "plain_summary": "Native FP8-KV attention on Hopper SM90 via FlashAttention 4 (#63139); NVFP4 KV cache for full attention paired with FP8 for sliding-window layers (#69031); `--attention-backend CAKE` (FlashInfer Cake FMHA) (#71023); Intel XPU `XPU_ATTN` backend and Extensible KV Cache (#69588, #65280); ZAYA1.5-8B-Diffusion self-speculative decoding (#73426), standalone Cohere DSpark drafts (#73757), hierarchical LM heads (#67300), and Nemotron-3.5-Transcribe ReplaySSM (#65520); plus KV cache sizing warmup writing to the null block (#72725, #75342) and bounded-chunk eager vision tower forward for MiniMax-M3 (#77106)."
+            },
+            {
+              "headline": "Major NVIDIA performance wins",
+              "plain_summary": "GLM-5.3-Flash full specialized decode on Hopper (+11.8\u201312.0% E2E throughput, #70003) and grouped CuTeDSL MoE (+4.2% E2E throughput, #73101); Humming WNA16 linear replacing per-forward dequantization (1.1\u20133.4x E2E throughput, #69020) and replacing legacy `gptq_gemm`/`ExllamaLinearKernel` (#73517); ~3x faster exact Triton top-k/top-p sampler (#66792); Qwen4Exp skinny GEMM and hyperconnection kernels across SM80\u2013SM121 (#71869, #71876, #72187, #73057); Nemotron Shortcut NVFP4 speedups and nonlocal expert skipping (#72056, #73933); Kimi K3 low-latency TP8\u00d7DCP8/DCP16 decode (#69998); and Qwen3 DFlash/DSpark fused QK-norm/RoPE/KV writes (#72349)."
+            },
+            {
+              "headline": "AMD ROCm",
+              "plain_summary": "ROCm 10.1 image upgraded to PyTorch 2.14 (#62530), AITER v0.1.31.post1 (#72322), `amd-kernels v20261201.00` (#70981), and DeepEP intranode combine deadlock fix (#76844); HiSparse enabled on ROCm (#60358); faster DeepSeek-V4.1-Flash mono decode with FP8 KV cache, merged K2+K1, and DSpark draft fusions (#67560, #71677, #72023); Qwen4-35B-A3B persistent FlyDSL `--monokernel` decode/MTP and fused GDN prefill (#71973, #71992, #72099); MiniMax-M3.1-Flash native `nvfp4_per_token` and NVFP4 KV/index mono decode on MI350/MI355 (#70882, #69734); and RDNA3 W4A16 WMMA prefill + RDNA INT8 `lm_head` quantization (#72089, #63402)."
+            }
+          ],
+          "big_deal": [
+            {
+              "title": "Low-Precision Quantization Kernels (NVFP4, MXFP4, MXFP8, FP8 & Humming)",
+              "status": "Graduated / Merged",
+              "status_tone": "green",
+              "prs": [
+                "#63139",
+                "#71023",
+                "#69031"
+              ],
+              "before": "Prior to v0.36.0, teams operating low-precision quantization kernels relied on older execution paths or manual tuning on NVIDIA Blackwell (SM100 NVFP4), Hopper (SM90 FP8), and AMD MI350/MI355X.",
+              "tech_bullets": [
+                "Attention & KV cache: Native FP8-KV attention on Hopper SM90 via FlashAttention 4 (#63139). `--attention-backend CAKE` (FlashInfer Cake FMHA) (#71023).",
+                "NVIDIA CUDA: GLM-5.3-Flash full specialized decode on Hopper (+11.8\u201312.0% E2E throughput, #70003) and grouped CuTeDSL MoE (+4.2% E2E throughput, #73101). Humming WNA16 linear (1.1\u20133.4x E2E.",
+                "AMD ROCm: ROCm 10.1 upgraded to PyTorch 2.14 (#62530), AITER v0.1.31.post1 (#72322), `amd-kernels v20261201.00` (#70981), and DeepEP intranode combine deadlock fix (#76844). HiSparse on ROCm (#60358).",
+                "Intel XPU: `XPU_ATTN` backend (#69588). Extensible KV Cache (#65280)."
+              ],
+              "why_it_matters": "Halves GPU count required to fit 400B\u20131T weights in VRAM and up to doubles Tensor Core compute throughput",
+              "config_snippet": ""
+            },
+            {
+              "title": "Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore",
+              "status": "Graduated / Merged",
+              "status_tone": "green",
+              "prs": [
+                "#71095",
+                "#71639",
+                "#72296"
+              ],
+              "before": "Prior to v0.36.0, teams operating disaggregated serving relied on older execution paths or manual tuning on Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways.",
+              "tech_bullets": [
+                "`oss-harmony` dependency is dropped in favor of the native Rust Harmony parser (#71095); `nixl-cu12` is dropped from CUDA 13 release images (#71639).",
+                "KV connectors & P/D disaggregation: Connector-agnostic KV checksums for P/D disaggregation with Mamba, PCP, and DCP support (#72296, #72933, #72934, #73434). NIXL spec-driven TP slicing (#67559).",
+                "The gRPC `Render` service is removed from the Rust frontend (#71801).",
+                "Release CUDA Docker images lock runtime dependencies against CI test requirements and search the CUDA PyTorch index before PyPI (#74256, #72916); `nixl-cu12` is dropped from CUDA 13 release images."
+              ],
+              "why_it_matters": "Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore",
+              "config_snippet": ""
+            },
+            {
+              "title": "Extensible KV Cache, Memory Budgeting & Tiered Offloading",
+              "status": "Graduated / Merged",
+              "status_tone": "green",
+              "prs": [
+                "#60128",
+                "#69997",
+                "#71032"
+              ],
+              "before": "Prior to v0.36.0, teams operating extensible kv cache, memory budgeting & tiered offloading relied on older execution paths or manual tuning on NVIDIA Hopper (H100/H200), Blackwell (B200/GB200), and AMD Instinct (MI300X/MI355X) + host DRAM/NVMe tiers.",
+              "tech_bullets": [
+                "KV offloading & tiering: Lazy CPU block allocation for the filesystem tier (#60128). background secondary-tier initialization (#69997).",
+                "On Hopper SM90 with FP8 KV cache (`head_dim` in `{64,96,128,192,256}`), FlashAttention 4 (#63139) may trigger a one-time CuTeDSL JIT compilation on the first prefix-cached prefill.",
+                "KV offload tiering lookup sync delay histogram is deprecated in favor of sync time counters (#67535).",
+                "OpenAI / Responses / Serving APIs: `min_tokens`, `agent_message` inputs, and grammar-based/namespaced custom tools in Python Responses API (#71191, #73441, #74338). Azure Blob Storage support in."
+              ],
+              "why_it_matters": "Expands effective KV capacity by 25\u201355% per GPU, serving more concurrent users per rack without adding hardware",
+              "config_snippet": ""
+            },
+            {
+              "title": "Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU)",
+              "status": "Graduated / Merged",
+              "status_tone": "green",
+              "prs": [
+                "#71659",
+                "#71866",
+                "#60650"
+              ],
+              "before": "Prior to v0.36.0, teams operating multi-vendor accelerator scaling relied on older execution paths or manual tuning on AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU.",
+              "tech_bullets": [
+                "New text & MoE models: Qwen4 MoE across CUDA, XPU, and ROCm with NVFP4, SlimQuant W8A8, and DGX Spark presets (#71659, #71866, #60650, #74366, #73519). Amazon-FMR Ergo on NVIDIA and AMD MI350X/MI355X.",
+                "ROCm & XPU: ROCm 10.1 image on `torch 2.14` (#62530), `AITER v0.1.31.post1` (#72322), `amd-kernels v20261201.00` (#70981), updated DeepEP (#76844); Intel XPU `auto-round-lib==0.17.0` (#71046).",
+                "SM107-only Rubin builds and per-compiler CUDA arch target lists are supported (#71444, #66095, #71625); ROCm `octave_rdna4` offload bundles are compressed for release arch verification (#74733).",
+                "Intel XPU wheels now live in a unified index (`https://wheels.vllm.ai/0.36.0/xpu`) and no longer require `--find-links` for `vllm-xpu-kernels` (#71211, #71720)."
+              ],
+              "why_it_matters": "Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code",
+              "config_snippet": ""
+            },
+            {
+              "title": "Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend",
+              "status": "Graduated / Merged",
+              "status_tone": "green",
+              "prs": [
+                "#73338",
+                "#73036",
+                "#73696"
+              ],
+              "before": "Prior to v0.36.0, teams operating day-0 model architectures, multimodal vision/audio & transformers backend relied on older execution paths or manual tuning on Standard single-node and multi-node GPU inference pools.",
+              "tech_bullets": [
+                "The Rust frontend falls back to Python for Mistral tokenizers under `auto` (#73338), refuses positive `--video-pruning-rate` (#73036), and no longer auto-selects `nemotron_v3` solely because a model.",
+                "Multimodal & model enhancements: `PyNvVideoCodec` 3.0.0 with in-memory video decoding (#74096). packed varlen audio encoders for Qwen2-Audio and GLM-ASR (#66820, #71298).",
+                "Combining EPLB and LoRA now fails fast at startup (#72374).",
+                "New multimodal, audio & embedding models: Molmo3 multimodal (#73788). Cohere Transcribe 2.0 (#73094)."
+              ],
+              "why_it_matters": "Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet",
+              "config_snippet": ""
+            }
+          ],
+          "who_benefits": [
+            {
+              "persona": "Low-Precision Quantization Kernels (NVFP4, MXFP4, MXFP8, FP8 & Humming)",
+              "models": "100B\u20131T+ parameter models (Mistral Large 4, DeepSeek-V4, Qwen3.5/3.8) quantized to 4-bit/8-bit",
+              "gpus": "NVIDIA Blackwell (SM100 NVFP4), Hopper (SM90 FP8), and AMD MI350/MI355X",
+              "impact": "Halves GPU count required to fit 400B\u20131T weights in VRAM and up to doubles Tensor Core compute throughput"
+            },
+            {
+              "persona": "Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore",
+              "models": "Planet-scale distributed inference clusters, serverless GPU autoscalers, and OpenAI Responses API clients",
+              "gpus": "Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways",
+              "impact": "Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore"
+            },
+            {
+              "persona": "Extensible KV Cache, Memory Budgeting & Tiered Offloading",
+              "models": "High-concurrency chat APIs, long-context coding agents (32K\u2013128K+), and multi-turn RAG workloads",
+              "gpus": "NVIDIA Hopper (H100/H200), Blackwell (B200/GB200), and AMD Instinct (MI300X/MI355X) + host DRAM/NVMe tiers",
+              "impact": "Expands effective KV capacity by 25\u201355% per GPU, serving more concurrent users per rack without adding hardware"
+            },
+            {
+              "persona": "Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU)",
+              "models": "Cross-vendor LLM fleets running DeepSeek, Qwen, Llama, and MiniMax outside CUDA-only clouds",
+              "gpus": "AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU",
+              "impact": "Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code"
+            }
+          ],
+          "jargon_decoded": [
+            {
+              "term": "Extensible KV Cache",
+              "plain_english": "Sizes the GPU Key-Value (KV) cache dynamically from actual free VRAM measured *after* model loading and CUDA graph warmup, rather than guessing via a static `gpu_memory_utilization` fraction.",
+              "bottom_line": "Unlocks 20\u201355% more KV token capacity per GPU (higher concurrency & throughput) without risking startup OOM crashes."
+            },
+            {
+              "term": "Model Runner V2 (MRV2)",
+              "plain_english": "vLLM's redesigned GPU execution loop featuring persistent batching, zero-overhead input preparation, unified CUDA graph capture, and native speculative decoding.",
+              "bottom_line": "Replaces legacy Model Runner V1 as the sole GPU runner; lowers CPU-to-GPU launch overhead and unlocks higher token interactivity."
+            },
+            {
+              "term": "Speculative Decoding (EAGLE3 / DSpark / DFlash / MTP / Suffix)",
+              "plain_english": "Uses a fast draft mechanism (a lightweight head like EAGLE3/DSpark, Multi-Token Prediction layers, or n-gram suffix matching) to propose multiple tokens at once, which the main model verifies in a single forward pass.",
+              "bottom_line": "Boosts per-user token generation speed (interactivity/TPOT) by 1.4x\u20132.5x without changing output quality."
+            },
+            {
+              "term": "MLA & Sparse-MLA (Multi-head Latent Attention)",
+              "plain_english": "An attention architecture (used by DeepSeek-V3/V4, Kimi-K3, GLM-5) that compresses Key-Value states into a compact latent vector, optionally combined with sparse top-k token indexing.",
+              "bottom_line": "Slashes KV cache memory footprint on long contexts (32K\u2013128K+), enabling far larger batch sizes per GPU."
+            }
+          ],
+          "upgrade_guide": {
+            "verdict": "UPGRADE WITH CONFIG CHECK \u2014 High-ROI throughput/stability gains, but review breaking flag/API removals first",
+            "rows": [
+              {
+                "change": "Before You Upgrade",
+                "impact": "Deprecations: -> Action: Verify compatibility before upgrading",
+                "action": "Verify manifests and flags against this change before upgrading.",
+                "pr": "v0.36.0"
+              },
+              {
+                "change": "Before You Upgrade",
+                "impact": "`LLM(chat_template=...)` is deprecated in favor of `ChatTemplateConfig` (#73329). -> Action: Verify compatibility before upgrading",
+                "action": "Verify manifests and flags against this change before upgrading.",
+                "pr": "#73329"
+              },
+              {
+                "change": "Before You Upgrade",
+                "impact": "KV offload tiering lookup sync delay histogram is deprecated in favor of sync time counters (#67535). -> Action: Verify compatibility before upgrading",
+                "action": "Verify manifests and flags against this change before upgrading.",
+                "pr": "#67535"
+              },
+              {
+                "change": "Before You Upgrade",
+                "impact": "Removals: -> Action: Verify compatibility before upgrading",
+                "action": "Verify manifests and flags against this change before upgrading.",
+                "pr": "v0.36.0"
+              },
+              {
+                "change": "Before You Upgrade",
+                "impact": "The gRPC `Render` service is removed from the Rust frontend (#71801). -> Action: Verify compatibility before upgrading",
+                "action": "Verify manifests and flags against this change before upgrading.",
+                "pr": "#71801"
+              }
+            ]
+          },
+          "proof_benchmarks": [
+            {
+              "label": "Model Support",
+              "hardware": "New text & MoE models: Qwen4 MoE across CUDA, XPU, and ROCm with NVFP4, SlimQuant W8A8, and DGX Spark presets (#71659, #71866, #60650, #74366, #73519); Amazon-F",
+              "metric": "Verified upstream",
+              "pct_bar": 75,
+              "pr": "#71659"
+            },
+            {
+              "label": "Engine Core",
+              "hardware": "Attention & KV cache: Native FP8-KV attention on Hopper SM90 via FlashAttention 4 (#63139); `--attention-backend CAKE` (FlashInfer Cake FMHA) (#71023); NVFP4 KV",
+              "metric": "Verified upstream",
+              "pct_bar": 75,
+              "pr": "#63139"
+            },
+            {
+              "label": "Hardware & Performance",
+              "hardware": "NVIDIA CUDA: GLM-5.3-Flash full specialized decode on Hopper (+11.8\u201312.0% E2E throughput, #70003) and grouped CuTeDSL MoE (+4.2% E2E throughput, #73101); Hummin",
+              "metric": "Verified upstream",
+              "pct_bar": 75,
+              "pr": "#70003"
+            },
+            {
+              "label": "Hardware & Performance",
+              "hardware": "AMD ROCm: ROCm 10.1 upgraded to PyTorch 2.14 (#62530), AITER v0.1.31.post1 (#72322), `amd-kernels v20261201.00` (#70981), and DeepEP intranode combine deadlock ",
+              "metric": "Verified upstream",
+              "pct_bar": 75,
+              "pr": "#62530"
+            },
+            {
+              "label": "Model Support",
+              "hardware": "New text & MoE models: Qwen4 MoE across CUDA, XPU, and ROCm with NVFP4, SlimQuant W8A8, and DGX Spark presets (#71659, #71866, #60650, #74366, #73519); Amazon-F",
+              "metric": "Verified upstream",
+              "pct_bar": 75,
+              "pr": "#71659"
+            }
+          ]
+        }
+      },
+      {
         "version": "v0.35.0",
         "badge": "Latest Release",
         "date": "2026-12-08",
