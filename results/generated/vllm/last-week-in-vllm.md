@@ -59,12 +59,12 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **Technical change**: GLM-5.4: add MXFP4-FP8 and INT8 on Zhenwu M890 and 810E (@JasonTian1996, #77384).
 - **Technical change**: Fix Triton MoE warmup for NVFP4 emulation (@djramic, #77215).
 - **Operational impact**: Halves GPU count required to fit 400B–1T weights in VRAM and up to doubles Tensor Core compute throughput
-### 3. Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU) ([#77809](https://github.com/vllm-project/vllm/pull/77809), [#77570](https://github.com/vllm-project/vllm/pull/77570), [#77302](https://github.com/vllm-project/vllm/pull/77302), [#77283](https://github.com/vllm-project/vllm/pull/77283))
+### 3. Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU) ([#77839](https://github.com/vllm-project/vllm/pull/77839), [#77809](https://github.com/vllm-project/vllm/pull/77809), [#77570](https://github.com/vllm-project/vllm/pull/77570), [#77302](https://github.com/vllm-project/vllm/pull/77302))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating multi-vendor accelerator scaling relied on older execution paths or manual tuning on AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU.
+- **Technical change**: Run the ShardQ builder route test on ROCM_AITER_MLA_SPARSE and mirror ShardQ Metadata (@stefankoncarevic, #77839).
 - **Technical change**: Clean up once per file in the Basic Models (Other) unit tests and run them in one command (@stefankoncarevic, #77809).
 - **Technical change**: Drop the attention backend sweep from online vision scoring tests (@djramic, #77570).
 - **Technical change**: Set CARGO_HTTP_TIMEOUT for Rust builds (@sheralskumar, #77302).
-- **Technical change**: Muse Glimmer 1.5: use AITER attention on AMD (@tanpinsiang, #77283).
 - **Operational impact**: Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code
 ### 4. Next-Gen Speculative Decoding (EAGLE3, DSpark, DFlash, MTP & Suffix) ([#77097](https://github.com/vllm-project/vllm/pull/77097), [#77117](https://github.com/vllm-project/vllm/pull/77117), [#77311](https://github.com/vllm-project/vllm/pull/77311))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating next-gen speculative decoding relied on older execution paths or manual tuning on NVIDIA Hopper/Blackwell, AMD MI300X/MI355X, and CPU/XPU draft runners.
@@ -89,13 +89,13 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 
 ### Weekly / Patch Merge Pulse
 - `2026-12-25` [Recipe] Add Ling-3.3-flash ([#77850](https://github.com/vllm-project/vllm/pull/77850)) by @zexplorerhj
+- `2026-12-25` [CI][ROCm] Run the ShardQ builder route test on ROCM_AITER_MLA_SPARSE and mirror ShardQ Metadata ([#77839](https://github.com/vllm-project/vllm/pull/77839)) by @stefankoncarevic
 - `2026-12-25` [Bugfix][KV Offload] Drain remaining FS completions on failed wait and shutdown ([#77820](https://github.com/vllm-project/vllm/pull/77820)) by @theBestCastle97
 - `2026-12-25` [CI/Build] Remove PyPI upload step from release pipeline ([#77815](https://github.com/vllm-project/vllm/pull/77815)) by @khluu
 - `2026-12-25` [CI][ROCm] Clean up once per file in the Basic Models (Other) unit tests and run them in one command ([#77809](https://github.com/vllm-project/vllm/pull/77809)) by @stefankoncarevic
 - `2026-12-25` [Bugfix][Attention] Warm up prefill metadata kernels for PCP segments ([#77788](https://github.com/vllm-project/vllm/pull/77788)) by @jianzs
 - `2026-12-25` [Test][EC] Make filesystem eviction order deterministic ([#77778](https://github.com/vllm-project/vllm/pull/77778)) by @hlin99
 - `2026-12-25` [Docs] Explain CUDA graph capture and dispatch in Model Runner V2 ([#77759](https://github.com/vllm-project/vllm/pull/77759)) by @ZJY0516
-- `2026-12-25` [Core] Decouple JIT kernel warmup from enforce_eager ([#77741](https://github.com/vllm-project/vllm/pull/77741)) by @jianzs
 
 ## 6. Where's the Proof?
 - **Recipe** ([#77850](https://github.com/vllm-project/vllm/pull/77850)): Add Ling-3.3-flash.
@@ -116,6 +116,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **[Model]** Pass embed_tokens prefix to VocabParallelEmbedding across models and MTP heads (@wzx0726, #77097). ([#77097](https://github.com/vllm-project/vllm/pull/77097))
 - **[Recipes]** Add GLM-5.4 (MXFP8) for Blackwell and AMD Instinct MI350X / MI355X (@JaredforReal, #77221). ([#77221](https://github.com/vllm-project/vllm/pull/77221))
 - **[Feature]** Add model selection to finish_weight_update baseline verification (@Ronald1995, #77253). ([#77253](https://github.com/vllm-project/vllm/pull/77253))
+- **[CI]** Run the ShardQ builder route test on ROCM_AITER_MLA_SPARSE and mirror ShardQ Metadata (@stefankoncarevic, #77839). ([#77839](https://github.com/vllm-project/vllm/pull/77839))
 - **[CI]** Clean up once per file in the Basic Models (Other) unit tests and run them in one command (@stefankoncarevic, #77809). ([#77809](https://github.com/vllm-project/vllm/pull/77809))
 - **[Docs]** Explain CUDA graph capture and dispatch in Model Runner V2 (@ZJY0516, #77759). ([#77759](https://github.com/vllm-project/vllm/pull/77759))
 - **[CI]** Drop the attention backend sweep from online vision scoring tests (@djramic, #77570). ([#77570](https://github.com/vllm-project/vllm/pull/77570))
@@ -211,6 +212,5 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **[Bugfix]** Store a recomputed suffix after a partial load failure (@Alex-ai-future, #77006). ([#77006](https://github.com/vllm-project/vllm/pull/77006))
 - **[Bugfix]** Reject non-object JSON schemas before engine decode (@he-yufeng, #76966). ([#76966](https://github.com/vllm-project/vllm/pull/76966))
 - **[Bugfix]** Skip the fused all-reduce wide residual without a shared symmetric-memory fabric (@gitbisector, #76948). ([#76948](https://github.com/vllm-project/vllm/pull/76948))
-- **[Bugfix]** Replace B300 MoE tactics that can hang in FlashInfer (@mgoin, #76945). ([#76945](https://github.com/vllm-project/vllm/pull/76945))
 
 **Key Feature Gates / API Identifiers**: `routes/rl`, `minijinja`, `GrpcLlm`, `prompt_text`, `auto`, `vllm download-kernels`, `<decide_streaming>`
