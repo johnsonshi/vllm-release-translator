@@ -35,6 +35,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 
 ## 4. Should I Upgrade?
 **Verdict**: UPGRADE WITH CONFIG CHECK — High-ROI throughput/stability gains, but review breaking flag/API removals first
+- **Before You Upgrade**: Isolate batch-invariant aux hidden export test -> Action: Included in weekly merge #78146 (2026-12-27). ([#78146](https://github.com/vllm-project/vllm/pull/78146))
 - **Before You Upgrade**: Only record loaded_params when EP rank writes expert shard -> Action: Included in weekly merge #78001 (2026-12-26). ([#78001](https://github.com/vllm-project/vllm/pull/78001))
 - **Before You Upgrade**: Refill amd_kernels handles and derived tensors in place on direct reload -> Action: Included in weekly merge #77968 (2026-12-26). ([#77968](https://github.com/vllm-project/vllm/pull/77968))
 - **Before You Upgrade**: Drain remaining FS completions on failed wait and shutdown -> Action: Included in weekly merge #77820 (2026-12-25). ([#77820](https://github.com/vllm-project/vllm/pull/77820))
@@ -42,7 +43,6 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **Before You Upgrade**: Retry Mooncake -703 (REPLICA_IS_NOT_READY) in get_batch_into_mr -> Action: Included in weekly merge #77691 (2026-12-25). ([#77691](https://github.com/vllm-project/vllm/pull/77691))
 - **Before You Upgrade**: Fix PDL race between the RecoverSSM flush and the KDA verify -> Action: Included in weekly merge #77681 (2026-12-25). ([#77681](https://github.com/vllm-project/vllm/pull/77681))
 - **Before You Upgrade**: Reject `<decide_streaming>` in Qwen-Audio-Jev decision requests -> Action: Included in weekly merge #77664 (2026-12-25). ([#77664](https://github.com/vllm-project/vllm/pull/77664))
-- **Before You Upgrade**: Skip items that bypass the encoder on the producer -> Action: Included in weekly merge #77611 (2026-12-25). ([#77611](https://github.com/vllm-project/vllm/pull/77611))
 
 ## 5. Technical Deep Dive (What's the Big Deal Under the Hood?)
 ### 1. Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3) ([#77379](https://github.com/vllm-project/vllm/pull/77379), [#77814](https://github.com/vllm-project/vllm/pull/77814), [#77428](https://github.com/vllm-project/vllm/pull/77428), [#77418](https://github.com/vllm-project/vllm/pull/77418))
@@ -71,12 +71,12 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **Technical change**: Drop the attention backend sweep from online vision scoring tests (@djramic, #77570).
 - **Technical change**: Set CARGO_HTTP_TIMEOUT for Rust builds (@sheralskumar, #77302).
 - **Operational impact**: Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code
-### 5. Extensible KV Cache, Memory Budgeting & Tiered Offloading ([#77844](https://github.com/vllm-project/vllm/pull/77844), [#77597](https://github.com/vllm-project/vllm/pull/77597), [#77546](https://github.com/vllm-project/vllm/pull/77546), [#77508](https://github.com/vllm-project/vllm/pull/77508))
+### 5. Extensible KV Cache, Memory Budgeting & Tiered Offloading ([#77844](https://github.com/vllm-project/vllm/pull/77844), [#77597](https://github.com/vllm-project/vllm/pull/77597), [#77546](https://github.com/vllm-project/vllm/pull/77546), [#77526](https://github.com/vllm-project/vllm/pull/77526))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating extensible kv cache, memory budgeting & tiered offloading relied on older execution paths or manual tuning on NVIDIA Hopper (H100/H200), Blackwell (B200/GB200), and AMD Instinct (MI300X/MI355X) + host DRAM/NVMe tiers.
 - **Technical change**: Skip MRV2 mamba prefix cache tests in Intel E2E Core (@chaojun-zhang, #77844).
 - **Technical change**: Support store_trigger="on_preemption" in TieringOffloadingSpec (@Mengmj, #77597).
 - **Technical change**: Make store outputs and their specs decodable from msgpack (@sssqqeer, #77546).
-- **Technical change**: Check CPU cache capacity before tier lookups (@guan404ming, #77508).
+- **Technical change**: Preserve decode checkpoints after preemption recovery (@waizuichougou, #77526).
 - **Operational impact**: Expands effective KV capacity by 25–55% per GPU, serving more concurrent users per rack without adding hardware
 ### 6. Next-Gen Speculative Decoding (EAGLE3, DSpark, DFlash, MTP & Suffix) ([#77097](https://github.com/vllm-project/vllm/pull/77097), [#77117](https://github.com/vllm-project/vllm/pull/77117), [#77311](https://github.com/vllm-project/vllm/pull/77311))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating next-gen speculative decoding relied on older execution paths or manual tuning on NVIDIA Hopper/Blackwell, AMD MI300X/MI355X, and CPU/XPU draft runners.
@@ -86,16 +86,18 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **Operational impact**: Accelerates single-stream decode speed by 1.35x–2.2x using idle GPU memory bandwidth
 
 ### Weekly / Patch Merge Pulse
+- `2026-12-27` [Perf][AuxOutput] Parallelize large write serialization and fix MR slot ownership ([#78176](https://github.com/vllm-project/vllm/pull/78176)) by @aoshen02
+- `2026-12-27` [Perf][AuxOutput] Pack Read MR by exact replica sizes ([#78175](https://github.com/vllm-project/vllm/pull/78175)) by @aoshen02
+- `2026-12-27` [Bugfix][Test] Isolate batch-invariant aux hidden export test ([#78146](https://github.com/vllm-project/vllm/pull/78146)) by @njhill
 - `2026-12-26` [Bugfix][RL][DSv4] Only record loaded_params when EP rank writes expert shard ([#78001](https://github.com/vllm-project/vllm/pull/78001)) by @aoshen02
 - `2026-12-26` [Bugfix][RL][ROCm] Refill amd_kernels handles and derived tensors in place on direct reload ([#77968](https://github.com/vllm-project/vllm/pull/77968)) by @aoshen02
 - `2026-12-26` [Rust Frontend] Avoid cloning decoded images before Rust preprocessing ([#77964](https://github.com/vllm-project/vllm/pull/77964)) by @Woolgathererer
 - `2026-12-25` [Recipe] Add Ling-3.3-flash ([#77850](https://github.com/vllm-project/vllm/pull/77850)) by @zexplorerhj
 - `2026-12-27` [XPU][CI] Skip MRV2 mamba prefix cache tests in Intel E2E Core ([#77844](https://github.com/vllm-project/vllm/pull/77844)) by @chaojun-zhang
-- `2026-12-25` [CI][ROCm] Run the ShardQ builder route test on ROCM_AITER_MLA_SPARSE and mirror ShardQ Metadata ([#77839](https://github.com/vllm-project/vllm/pull/77839)) by @stefankoncarevic
-- `2026-12-25` [Bugfix][KV Offload] Drain remaining FS completions on failed wait and shutdown ([#77820](https://github.com/vllm-project/vllm/pull/77820)) by @theBestCastle97
-- `2026-12-25` [CI/Build] Remove PyPI upload step from release pipeline ([#77815](https://github.com/vllm-project/vllm/pull/77815)) by @khluu
 
 ## 6. Where's the Proof?
+- **Perf** ([#78176](https://github.com/vllm-project/vllm/pull/78176)): Parallelize large write serialization and fix MR slot ownership.
+- **Perf** ([#78175](https://github.com/vllm-project/vllm/pull/78175)): Pack Read MR by exact replica sizes.
 - **Recipe** ([#77850](https://github.com/vllm-project/vllm/pull/77850)): Add Ling-3.3-flash.
 - **Recipes** ([#77814](https://github.com/vllm-project/vllm/pull/77814)): GLM-5.3-Flash: add Hygon BW1100 8x channel FP8 W8A8.
 - **Core** ([#77741](https://github.com/vllm-project/vllm/pull/77741)): Decouple JIT kernel warmup from enforce_eager.
@@ -104,8 +106,6 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **HY4/Flash** ([#77505](https://github.com/vllm-project/vllm/pull/77505)): Support Elastic EP for HY4 & HY4 Flash.
 - **Bugfix** ([#77413](https://github.com/vllm-project/vllm/pull/77413)): Fix the FP8 indexer's key-scale race and speed up the KDA scans.
 - **Model** ([#77379](https://github.com/vllm-project/vllm/pull/77379)): Add Ling 3.3 Flash CSA and MLA DSpark support.
-- **Model** ([#77374](https://github.com/vllm-project/vllm/pull/77374)): Support HY4.1 Flash.
-- **Recipe** ([#77372](https://github.com/vllm-project/vllm/pull/77372)): Add HY4.1 Flash.
 - **Recipes** ([#77814](https://github.com/vllm-project/vllm/pull/77814)): GLM-5.3-Flash: add Hygon BW1100 8x channel FP8 W8A8 (@yiminghub2024, #77814).
 - **Recipes** ([#77221](https://github.com/vllm-project/vllm/pull/77221)): Add GLM-5.4 (MXFP8) for Blackwell and AMD Instinct MI350X / MI355X (@JaredforReal, #77221).
 - **3/3** ([#77118](https://github.com/vllm-project/vllm/pull/77118)): Fix Zaya SM10x attention mbarrier races and warp-wide mbar_wait (@gau-nernst, #77118).
@@ -137,6 +137,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **[Build]** Consolidate CUDA and ROCm MoE operators into vllm._C (@Harry-Chen, #77128). ([#77128](https://github.com/vllm-project/vllm/pull/77128))
 - **[KV Offload]** Support store_trigger="on_preemption" in TieringOffloadingSpec (@Mengmj, #77597). ([#77597](https://github.com/vllm-project/vllm/pull/77597))
 - **[KV Offload]** Make store outputs and their specs decodable from msgpack (@sssqqeer, #77546). ([#77546](https://github.com/vllm-project/vllm/pull/77546))
+- **[KV Offload]** Preserve decode checkpoints after preemption recovery (@waizuichougou, #77526). ([#77526](https://github.com/vllm-project/vllm/pull/77526))
 - **[KV Offload]** Check CPU cache capacity before tier lookups (@guan404ming, #77508). ([#77508](https://github.com/vllm-project/vllm/pull/77508))
 - **[Model]** Support HY4.1 Flash (@jeejeelee, #77374). ([#77374](https://github.com/vllm-project/vllm/pull/77374))
 - **[Model]** Support Qwen-Audio-3.1-Jev audio decision models on /v1/systemone (@HangruiCao2000, #77316). ([#77316](https://github.com/vllm-project/vllm/pull/77316))
@@ -162,6 +163,8 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **[Rust Frontend]** Restore engine errors from a remote worker in `GrpcLlm` (@BugenZhao, #77445). ([#77445](https://github.com/vllm-project/vllm/pull/77445))
 - **[Rust Frontend]** Return `prompt_text` for renderers that produce token IDs (@BugenZhao, #77370). ([#77370](https://github.com/vllm-project/vllm/pull/77370))
 - **[Rust Frontend]** Choose chat content format per message in `auto` mode (@BugenZhao, #77105). ([#77105](https://github.com/vllm-project/vllm/pull/77105))
+- **[Perf]** Parallelize large write serialization and fix MR slot ownership (@aoshen02, #78176). ([#78176](https://github.com/vllm-project/vllm/pull/78176))
+- **[Perf]** Pack Read MR by exact replica sizes (@aoshen02, #78175). ([#78175](https://github.com/vllm-project/vllm/pull/78175))
 - **[Rust Frontend]** Avoid cloning decoded images before Rust preprocessing (@Woolgathererer, #77964). ([#77964](https://github.com/vllm-project/vllm/pull/77964))
 - **[Recipe]** Add Ling-3.3-flash (@zexplorerhj, #77850). ([#77850](https://github.com/vllm-project/vllm/pull/77850))
 - **[Core]** Add lora_version to prefix-cache keys (@jeejeelee, #77789). ([#77789](https://github.com/vllm-project/vllm/pull/77789))
@@ -191,10 +194,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **[Build]** Focus Harry Chen’s CODEOWNERS reviews on build and packaging (@Harry-Chen, #77103). ([#77103](https://github.com/vllm-project/vllm/pull/77103))
 - **[Perf]** Avoid rebuilding the adapter registry for single-ID checks (@jiabaoTang, #77102). ([#77102](https://github.com/vllm-project/vllm/pull/77102))
 - **[2/3]** Fix 256-col TMEM zero-base trap and missing tcgen05 wait_ld in CuTeDSL kernels (@gau-nernst, #77095). ([#77095](https://github.com/vllm-project/vllm/pull/77095))
-- **[XPU]** Move AgGemm/GemmRs to vllm/models/common/ops/xpu (@chaojun-zhang, #77075). ([#77075](https://github.com/vllm-project/vllm/pull/77075))
-- **[Core]** Unify custom bidirectional attention ranges via ModelState (@Isotr0py, #77074). ([#77074](https://github.com/vllm-project/vllm/pull/77074))
-- **[1/3]** Propagate TMEM base and harden tcgen05 lifecycle across _tcgen05 callers (@gau-nernst, #77071). ([#77071](https://github.com/vllm-project/vllm/pull/77071))
-- **[Rust Frontend]** Stamp Muse Spark clips with their source time (@chenzl25, #77059). ([#77059](https://github.com/vllm-project/vllm/pull/77059))
+- **[Bugfix]** Isolate batch-invariant aux hidden export test (@njhill, #78146). ([#78146](https://github.com/vllm-project/vllm/pull/78146))
 - **[Bugfix]** Only record loaded_params when EP rank writes expert shard (@aoshen02, #78001). ([#78001](https://github.com/vllm-project/vllm/pull/78001))
 - **[Bugfix]** Drain remaining FS completions on failed wait and shutdown (@theBestCastle97, #77820). ([#77820](https://github.com/vllm-project/vllm/pull/77820))
 - **[Bugfix]** Retry Mooncake -703 (REPLICA_IS_NOT_READY) in get_batch_into_mr (@aoshen02, #77691). ([#77691](https://github.com/vllm-project/vllm/pull/77691))
