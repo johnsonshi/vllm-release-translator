@@ -8,7 +8,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **Extensible KV Cache, Memory Budgeting & Tiered Offloading**: Improves extensible kv cache, memory budgeting & tiered offloading for high-concurrency chat apis, long-context coding agents (32k–128k+), and multi-turn rag workloads running on nvidia hopper (h100/h200), blackwell (b200/gb200), and amd instinct (mi300x/mi355x) + host dram/nvme tiers, delivering expands effective KV capacity by 25–55% per GPU, serving more concurrent users per rack without adding hardware.
 - **Disaggregated Serving**: Improves disaggregated serving for planet-scale distributed inference clusters, serverless gpu autoscalers, and openai responses api clients running on multi-node rdma / infiniband / aws efa clusters and kubernetes inference gateways, delivering eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore.
 - **Multi-Vendor Accelerator Scaling**: Improves multi-vendor accelerator scaling for cross-vendor llm fleets running deepseek, qwen, llama, and minimax outside cuda-only clouds running on amd instinct mi300x/mi350/mi355x (rocm 10.0), intel xpu, and google cloud tpu, delivering enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code.
-- **Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend**: Improves day-0 model architectures, multimodal vision/audio & transformers backend for newly released foundation models, vision-language (vlm), speech/asr (`/v1/audio/transcriptions`), and multi-lora adapters running on standard single-node and multi-node gpu inference pools, delivering consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet.
+- **Low-Precision Quantization Kernels**: Improves low-precision quantization kernels for 100b–1t+ parameter models (mistral large 4, deepseek-v4, qwen3.5/3.8) quantized to 4-bit/8-bit running on nvidia blackwell (sm100 nvfp4), hopper (sm90 fp8), and amd mi350/mi355x, delivering halves GPU count required to fit 400B–1T weights in VRAM and up to doubles Tensor Core compute throughput.
 
 ## 2. Who Benefits? (Models, GPUs & Your Bill)
 | Workload / Team | Models / Services | GPUs / Hardware | Practical Impact |
@@ -17,9 +17,9 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 | **Extensible KV Cache, Memory Budgeting & Tiered Offloading** | High-concurrency chat APIs, long-context coding agents (32K–128K+), and multi-turn RAG workloads | NVIDIA Hopper (H100/H200), Blackwell (B200/GB200), and AMD Instinct (MI300X/MI355X) + host DRAM/NVMe tiers | Expands effective KV capacity by 25–55% per GPU, serving more concurrent users per rack without adding hardware |
 | **Disaggregated Serving (P/D, DCP/PCP), Fault Tolerance & Fast Checkpoint/Restore** | Planet-scale distributed inference clusters, serverless GPU autoscalers, and OpenAI Responses API clients | Multi-node RDMA / InfiniBand / AWS EFA clusters and Kubernetes inference gateways | Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore |
 | **Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU)** | Cross-vendor LLM fleets running DeepSeek, Qwen, Llama, and MiniMax outside CUDA-only clouds | AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU | Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code |
-| **Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend** | Newly released foundation models, Vision-Language (VLM), Speech/ASR (`/v1/audio/transcriptions`), and Multi-LoRA adapters | Standard single-node and multi-node GPU inference pools | Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet |
 | **Low-Precision Quantization Kernels (NVFP4, MXFP4, MXFP8, FP8 & Humming)** | 100B–1T+ parameter models (Mistral Large 4, DeepSeek-V4, Qwen3.5/3.8) quantized to 4-bit/8-bit | NVIDIA Blackwell (SM100 NVFP4), Hopper (SM90 FP8), and AMD MI350/MI355X | Halves GPU count required to fit 400B–1T weights in VRAM and up to doubles Tensor Core compute throughput |
 | **Feature Enhancements** | General platform workloads and API consumers | Standard cluster nodes and runtime components | Operational reliability and lower maintenance toil |
+| **KV Connector Enhancements** | General platform workloads and API consumers | Standard cluster nodes and runtime components | Operational reliability and lower maintenance toil |
 
 ## 3. What Does the Jargon Mean?
 - **Extensible KV Cache**: Sizes the GPU Key-Value (KV) cache dynamically from actual free VRAM measured *after* model loading and CUDA graph warmup, rather than guessing via a static `gpu_memory_utilization` fraction. Why it matters: Unlocks 20–55% more KV token capacity per GPU (higher concurrency & throughput) without risking startup OOM crashes.
@@ -35,14 +35,14 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 
 ## 4. Should I Upgrade?
 **Verdict**: UPGRADE WITH CONFIG CHECK — High-ROI throughput/stability gains, but review breaking flag/API removals first
+- **Before You Upgrade**: Keep the rows of a partial first block until they are emitted -> Action: Included in weekly merge #78596 (2026-12-29). ([#78596](https://github.com/vllm-project/vllm/pull/78596))
+- **Before You Upgrade**: Avoid unbounded padding and scan in KV checksum chunking -> Action: Included in weekly merge #78564 (2026-12-29). ([#78564](https://github.com/vllm-project/vllm/pull/78564))
+- **Before You Upgrade**: Stop leaking the CPU encoder cache region with Ray -> Action: Included in weekly merge #78499 (2026-12-29). ([#78499](https://github.com/vllm-project/vllm/pull/78499))
 - **Before You Upgrade**: Keep newlines inside the MiniCPM-V 4.7 canvas until the Transformers pin moves -> Action: Included in weekly merge #78475 (2026-12-28). ([#78475](https://github.com/vllm-project/vllm/pull/78475))
+- **Before You Upgrade**: Run MXFP4 experts as stored in FlashInfer CuTeDSL MegaMoE and support SiTU -> Action: Included in weekly merge #78472 (2026-12-29). ([#78472](https://github.com/vllm-project/vllm/pull/78472))
 - **Before You Upgrade**: Update DeepSeek-V4 SP ShardQ for ShardQMetadata API from #71466 -> Action: Included in weekly merge #78397 (2026-12-28). ([#78397](https://github.com/vllm-project/vllm/pull/78397))
 - **Before You Upgrade**: Restore termination stack dumps when watchdog timeout detection is disabled -> Action: Included in weekly merge #78353 (2026-12-28). ([#78353](https://github.com/vllm-project/vllm/pull/78353))
 - **Before You Upgrade**: Fix Dots3 NOTE crash on every forward pass -> Action: Included in weekly merge #78311 (2026-12-27). ([#78311](https://github.com/vllm-project/vllm/pull/78311))
-- **Before You Upgrade**: Keep the renderer open while EngineCore drains -> Action: Included in weekly merge #78276 (2026-12-28). ([#78276](https://github.com/vllm-project/vllm/pull/78276))
-- **Before You Upgrade**: Isolate batch-invariant aux hidden export test -> Action: Included in weekly merge #78146 (2026-12-27). ([#78146](https://github.com/vllm-project/vllm/pull/78146))
-- **Before You Upgrade**: Only record loaded_params when EP rank writes expert shard -> Action: Included in weekly merge #78001 (2026-12-26). ([#78001](https://github.com/vllm-project/vllm/pull/78001))
-- **Before You Upgrade**: Refill amd_kernels handles and derived tensors in place on direct reload -> Action: Included in weekly merge #77968 (2026-12-26). ([#77968](https://github.com/vllm-project/vllm/pull/77968))
 
 ## 5. Technical Deep Dive (What's the Big Deal Under the Hood?)
 ### 1. Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3) ([#77379](https://github.com/vllm-project/vllm/pull/77379), [#77814](https://github.com/vllm-project/vllm/pull/77814), [#78111](https://github.com/vllm-project/vllm/pull/78111), [#77432](https://github.com/vllm-project/vllm/pull/77432))
@@ -73,30 +73,27 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **Technical change**: HY4.1 Flash: select the IndexPool groups in one Triton kernel (@ZhengGong-amd, #77694).
 - **Technical change**: Drop the attention backend sweep from online vision scoring tests (@djramic, #77570).
 - **Operational impact**: Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code
-### 5. Day-0 Model Architectures, Multimodal Vision/Audio & Transformers Backend ([#77343](https://github.com/vllm-project/vllm/pull/77343), [#77316](https://github.com/vllm-project/vllm/pull/77316), [#78488](https://github.com/vllm-project/vllm/pull/78488), [#78024](https://github.com/vllm-project/vllm/pull/78024))
-- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating day-0 model architectures, multimodal vision/audio & transformers backend relied on older execution paths or manual tuning on Standard single-node and multi-node GPU inference pools.
-- **Technical change**: Add RTX 4090 BF16 fused MoE configs for Qwen3-30B-A3B, Gemma 4 and Qwen3.5 (TP4) (@Xander-cpu17, #77343).
-- **Technical change**: Support Qwen-Audio-3.1-Jev audio decision models on /v1/systemone (@HangruiCao2000, #77316).
-- **Technical change**: Reuse Nemotron Shortcut prompt states after long replies and tail edits (@netanel-haber, #78488).
-- **Technical change**: Capture exact encoder token budgets for Qwen-VL and GLM-4.1V (@Andrushika, #78024).
-- **Operational impact**: Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet
-### 6. Low-Precision Quantization Kernels (NVFP4, MXFP4, MXFP8, FP8 & Humming) ([#77766](https://github.com/vllm-project/vllm/pull/77766), [#77499](https://github.com/vllm-project/vllm/pull/77499), [#77384](https://github.com/vllm-project/vllm/pull/77384), [#77648](https://github.com/vllm-project/vllm/pull/77648))
+### 5. Low-Precision Quantization Kernels (NVFP4, MXFP4, MXFP8, FP8 & Humming) ([#77766](https://github.com/vllm-project/vllm/pull/77766), [#77499](https://github.com/vllm-project/vllm/pull/77499), [#77384](https://github.com/vllm-project/vllm/pull/77384), [#77648](https://github.com/vllm-project/vllm/pull/77648))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating low-precision quantization kernels relied on older execution paths or manual tuning on NVIDIA Blackwell (SM100 NVFP4), Hopper (SM90 FP8), and AMD MI350/MI355X.
 - **Technical change**: Add tuned FP8 [32,32] fused_moe config for NVIDIA H20 (Qwen3.8-Flash-Next TP4) (@theBestCastle97, #77766).
 - **Technical change**: GLM-5.4: add H200, FP8 default on Hopper, NVFP4 on Blackwell (@JaredforReal, #77499).
 - **Technical change**: GLM-5.4: add MXFP4-FP8 and INT8 on Zhenwu M890 and 810E (@JasonTian1996, #77384).
 - **Technical change**: Bump humming-kernels to 0.1.22 (@mgoin, #77648).
 - **Operational impact**: Halves GPU count required to fit 400B–1T weights in VRAM and up to doubles Tensor Core compute throughput
+### 6. Feature Enhancements ([#77771](https://github.com/vllm-project/vllm/pull/77771))
+- **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating feature enhancements relied on older execution paths or manual tuning on Standard cluster nodes and runtime components.
+- **Technical change**: Export intermediate hidden states through auxiliary objects (@vx120, #77771).
+- **Operational impact**: Operational reliability and lower maintenance toil
 
 ### Weekly / Patch Merge Pulse
+- `2026-12-29` [Bugfix][AuxOutput] Keep the rows of a partial first block until they are emitted ([#78596](https://github.com/vllm-project/vllm/pull/78596)) by @aoshen02
+- `2026-12-29` [KV Connector][MooncakeStore] Add opt-in canonical_kv for only_restores_canonical_kv ([#78584](https://github.com/vllm-project/vllm/pull/78584)) by @aoshen02
+- `2026-12-29` [Bugfix][KV Connector] Avoid unbounded padding and scan in KV checksum chunking ([#78564](https://github.com/vllm-project/vllm/pull/78564)) by @arpera
+- `2026-12-29` [CI] Fix render local file test on the Rust frontend after #75470 ([#78542](https://github.com/vllm-project/vllm/pull/78542)) by @sssqqeer
+- `2026-12-29` [Bugfix][EC] Stop leaking the CPU encoder cache region with Ray ([#78499](https://github.com/vllm-project/vllm/pull/78499)) by @sssqqeer
 - `2026-12-28` [Perf][Model] Reuse Nemotron Shortcut prompt states after long replies and tail edits ([#78488](https://github.com/vllm-project/vllm/pull/78488)) by @netanel-haber
 - `2026-12-28` [Docs][Agents] Prefer Platform capability hooks over hardcoded platform allow-lists in config validation ([#78477](https://github.com/vllm-project/vllm/pull/78477)) by @freyfwt
 - `2026-12-28` [Bugfix][Model] Keep newlines inside the MiniCPM-V 4.7 canvas until the Transformers pin moves ([#78475](https://github.com/vllm-project/vllm/pull/78475)) by @stefankoncarevic
-- `2026-12-28` [MoE] Allow platform plugins to opt in to non-gated MoE ([#78471](https://github.com/vllm-project/vllm/pull/78471)) by @freyfwt
-- `2026-12-28` [ROCm] Lower the extensible KV cache margin floor to 1 GiB revert (#73673) ([#78458](https://github.com/vllm-project/vllm/pull/78458)) by @bogdan-petkovic
-- `2026-12-28` [CI][ROCm] Skip test_unused_parallel_group_fails on ROCm, no non-MLA attention backend supports DCP ([#78443](https://github.com/vllm-project/vllm/pull/78443)) by @stefankoncarevic
-- `2026-12-28` [Refactor][Attention] Deduplicate ShardQ checks in sparse MLA and the indexer ([#78402](https://github.com/vllm-project/vllm/pull/78402)) by @ZJY0516
-- `2026-12-28` [Bugfix][XPU] Update DeepSeek-V4 SP ShardQ for ShardQMetadata API from #71466 ([#78397](https://github.com/vllm-project/vllm/pull/78397)) by @xinyu-intel
 
 ## 6. Where's the Proof?
 - **Perf** ([#78488](https://github.com/vllm-project/vllm/pull/78488)): Reuse Nemotron Shortcut prompt states after long replies and tail edits.
@@ -118,7 +115,9 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **[ROCm]** Lower the extensible KV cache margin floor to 1 GiB revert (#73673) (@bogdan-petkovic, #78458). ([#78458](https://github.com/vllm-project/vllm/pull/78458))
 - **[Recipes]** GLM-5.3-Flash: add Hygon BW1100 8x channel FP8 W8A8 (@yiminghub2024, #77814). ([#77814](https://github.com/vllm-project/vllm/pull/77814))
 - **[Feature]** Export intermediate hidden states through auxiliary objects (@vx120, #77771). ([#77771](https://github.com/vllm-project/vllm/pull/77771))
+- **[KV Connector]** Add opt-in canonical_kv for only_restores_canonical_kv (@aoshen02, #78584). ([#78584](https://github.com/vllm-project/vllm/pull/78584))
 - **[CI]** Skip test_unused_parallel_group_fails on ROCm, no non-MLA attention backend supports DCP (@stefankoncarevic, #78443). ([#78443](https://github.com/vllm-project/vllm/pull/78443))
+- **[Mamba]** Persistent grid for prefix materialization (tuned on GB300) (@arpera, #78135). ([#78135](https://github.com/vllm-project/vllm/pull/78135))
 - **[Recipe]** Kimi-K3.1-Pro: move the GB300 AgentX presets to the bb060487 image (@mispa-ms, #78111). ([#78111](https://github.com/vllm-project/vllm/pull/78111))
 - **[XPU]** Skip MRV2 mamba prefix cache tests in Intel E2E Core (@chaojun-zhang, #77844). ([#77844](https://github.com/vllm-project/vllm/pull/77844))
 - **[CI]** Run the ShardQ builder route test on ROCM_AITER_MLA_SPARSE and mirror ShardQ Metadata (@stefankoncarevic, #77839). ([#77839](https://github.com/vllm-project/vllm/pull/77839))
@@ -132,18 +131,13 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **[CI]** Stabilize DeepSeek-V2-Lite context parallel correctness tests (@pisceskkk, #77428). ([#77428](https://github.com/vllm-project/vllm/pull/77428))
 - **[Recipe]** GLM-5.4: add GB200 (two trays, TP8) (@JaredforReal, #77418). ([#77418](https://github.com/vllm-project/vllm/pull/77418))
 - **[Recipe]** GLM-5.4: add MXFP4-FP8 and INT8 on Zhenwu M890 and 810E (@JasonTian1996, #77384). ([#77384](https://github.com/vllm-project/vllm/pull/77384))
-- **[Perf]** Add RTX 4090 BF16 fused MoE configs for Qwen3-30B-A3B, Gemma 4 and Qwen3.5 (TP4) (@Xander-cpu17, #77343). ([#77343](https://github.com/vllm-project/vllm/pull/77343))
-- **[CI]** Add a nightly GSM8K eval for Mistral 5 Nano on one B200 (@mgoin, #77340). ([#77340](https://github.com/vllm-project/vllm/pull/77340))
-- **[ROCm]** Set CARGO_HTTP_TIMEOUT for Rust builds (@sheralskumar, #77302). ([#77302](https://github.com/vllm-project/vllm/pull/77302))
-- **[Recipe]** Muse Glimmer 1.5: use AITER attention on AMD (@tanpinsiang, #77283). ([#77283](https://github.com/vllm-project/vllm/pull/77283))
 - **[KV Offload]** Support store_trigger="on_preemption" in TieringOffloadingSpec (@Mengmj, #77597). ([#77597](https://github.com/vllm-project/vllm/pull/77597))
 - **[KV Offload]** Make store outputs and their specs decodable from msgpack (@sssqqeer, #77546). ([#77546](https://github.com/vllm-project/vllm/pull/77546))
 - **[KV Offload]** Preserve decode checkpoints after preemption recovery (@waizuichougou, #77526). ([#77526](https://github.com/vllm-project/vllm/pull/77526))
 - **[KV Offload]** Check CPU cache capacity before tier lookups (@guan404ming, #77508). ([#77508](https://github.com/vllm-project/vllm/pull/77508))
 - **[Model]** Support HY4.1 Flash (@jeejeelee, #77374). ([#77374](https://github.com/vllm-project/vllm/pull/77374))
-- **[Model]** Support Qwen-Audio-3.1-Jev audio decision models on /v1/systemone (@HangruiCao2000, #77316). ([#77316](https://github.com/vllm-project/vllm/pull/77316))
-- **[KV Offload]** Stop probing the running lookup batch after cache reset (@sssqqeer, #77293). ([#77293](https://github.com/vllm-project/vllm/pull/77293))
 - **[CI/Build]** Remove PyPI upload step from release pipeline (@khluu, #77815). ([#77815](https://github.com/vllm-project/vllm/pull/77815))
+- **[Bugfix]** Run MXFP4 experts as stored in FlashInfer CuTeDSL MegaMoE and support SiTU (@jeejeelee, #78472). ([#78472](https://github.com/vllm-project/vllm/pull/78472))
 - **[Bugfix]** Update DeepSeek-V4 SP ShardQ for ShardQMetadata API from #71466 (@xinyu-intel, #78397). ([#78397](https://github.com/vllm-project/vllm/pull/78397))
 - **[Bugfix]** Refill amd_kernels handles and derived tensors in place on direct reload (@aoshen02, #77968). ([#77968](https://github.com/vllm-project/vllm/pull/77968))
 - **[Bugfix]** Warm up prefill metadata kernels for PCP segments (@jianzs, #77788). ([#77788](https://github.com/vllm-project/vllm/pull/77788))
@@ -153,15 +147,19 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **[Rust Frontend]** Move the RL dev routes into `routes/rl` (@BugenZhao, #77471). ([#77471](https://github.com/vllm-project/vllm/pull/77471))
 - **[Rust Frontend]** Bump `minijinja` to 3.1.0 (@BugenZhao, #77465). ([#77465](https://github.com/vllm-project/vllm/pull/77465))
 - **[Rust Frontend]** Restore engine errors from a remote worker in `GrpcLlm` (@BugenZhao, #77445). ([#77445](https://github.com/vllm-project/vllm/pull/77445))
-- **[Rust Frontend]** Return `prompt_text` for renderers that produce token IDs (@BugenZhao, #77370). ([#77370](https://github.com/vllm-project/vllm/pull/77370))
+- **[CI]** Fix render local file test on the Rust frontend after #75470 (@sssqqeer, #78542). ([#78542](https://github.com/vllm-project/vllm/pull/78542))
 - **[Perf]** Reuse Nemotron Shortcut prompt states after long replies and tail edits (@netanel-haber, #78488). ([#78488](https://github.com/vllm-project/vllm/pull/78488))
 - **[Docs]** Prefer Platform capability hooks over hardcoded platform allow-lists in config validation (@freyfwt, #78477). ([#78477](https://github.com/vllm-project/vllm/pull/78477))
 - **[MoE]** Allow platform plugins to opt in to non-gated MoE (@freyfwt, #78471). ([#78471](https://github.com/vllm-project/vllm/pull/78471))
+- **[Recipe]** Fix full-page parsing setup for PaddleOCR-VL 1.5 and 1.6 (@DuYves886, #78430). ([#78430](https://github.com/vllm-project/vllm/pull/78430))
 - **[Refactor]** Deduplicate ShardQ checks in sparse MLA and the indexer (@ZJY0516, #78402). ([#78402](https://github.com/vllm-project/vllm/pull/78402))
 - **[XPU]** publish triton-xpu/vllm-xpu-kernels whls for torch 2.16 upgrade (@yma11, #78391). ([#78391](https://github.com/vllm-project/vllm/pull/78391))
 - **[Recipe]** Fix minimum vLLM version for PaddleOCR-VL recipes (@DuYves886, #78203). ([#78203](https://github.com/vllm-project/vllm/pull/78203))
+- **[Recipe]** Add a deployment recipe for PaddleOCR-VL-1.8 (@DuYves886, #78189). ([#78189](https://github.com/vllm-project/vllm/pull/78189))
 - **[Perf]** Parallelize large write serialization and fix MR slot ownership (@aoshen02, #78176). ([#78176](https://github.com/vllm-project/vllm/pull/78176))
 - **[Perf]** Pack Read MR by exact replica sizes (@aoshen02, #78175). ([#78175](https://github.com/vllm-project/vllm/pull/78175))
+- **[Rust Frontend]** Tokenize Phi-3.5-V text around images like HF (@chenzl25, #78086). ([#78086](https://github.com/vllm-project/vllm/pull/78086))
+- **[Rust Frontend]** Keep Inkling 2's transparent pixels off white (@chenzl25, #78085). ([#78085](https://github.com/vllm-project/vllm/pull/78085))
 - **[Test]** Catch failed completions and accuracy regressions in Mooncake GSM8K (@yiz-liu, #78043). ([#78043](https://github.com/vllm-project/vllm/pull/78043))
 - **[Test]** Wait for Mooncake P/D readiness and isolate server cleanup (@yiz-liu, #78042). ([#78042](https://github.com/vllm-project/vllm/pull/78042))
 - **[MM]** Capture exact encoder token budgets for Qwen-VL and GLM-4.1V (@Andrushika, #78024). ([#78024](https://github.com/vllm-project/vllm/pull/78024))
@@ -169,6 +167,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **[Recipe]** Add Ling-3.3-flash (@zexplorerhj, #77850). ([#77850](https://github.com/vllm-project/vllm/pull/77850))
 - **[Metrics]** Add native Prometheus and logging metrics for ECMooncakeConnector (@grYe99, #77829). ([#77829](https://github.com/vllm-project/vllm/pull/77829))
 - **[Core]** Add lora_version to prefix-cache keys (@jeejeelee, #77789). ([#77789](https://github.com/vllm-project/vllm/pull/77789))
+- **[Rust Frontend]** Spell floats as Python does in native renderers (@BugenZhao, #77784). ([#77784](https://github.com/vllm-project/vllm/pull/77784))
 - **[Test]** Make filesystem eviction order deterministic (@hlin99, #77778). ([#77778](https://github.com/vllm-project/vllm/pull/77778))
 - **[Docs]** Update the disaggregated encoder guide for E+PD and E+P+D (@gty111, #77751). ([#77751](https://github.com/vllm-project/vllm/pull/77751))
 - **[Core]** Decouple JIT kernel warmup from enforce_eager (@jianzs, #77741). ([#77741](https://github.com/vllm-project/vllm/pull/77741))
@@ -182,36 +181,34 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Frontier MoE & Sparse
 - **[Refactor]** Move each EC connector into its own subpackage (@gty111, #77520). ([#77520](https://github.com/vllm-project/vllm/pull/77520))
 - **[HY4/Flash]** Support Elastic EP for HY4 & HY4 Flash (@hlin99, #77505). ([#77505](https://github.com/vllm-project/vllm/pull/77505))
 - **[Metrics]** Export filesystem queue pressure and I/O failures for ECTieringConnector (@grYe99, #77497). ([#77497](https://github.com/vllm-project/vllm/pull/77497))
+- **[Perf]** Skip store selection when no group can advance (@SergeevVladislav, #77496). ([#77496](https://github.com/vllm-project/vllm/pull/77496))
 - **[CI]** Disable transparent huge pages for the Rust frontend in server tests (@BugenZhao, #77484). ([#77484](https://github.com/vllm-project/vllm/pull/77484))
 - **[Rust Frontend]** Match Python on the RL and dev route edge cases (@BugenZhao, #77472). ([#77472](https://github.com/vllm-project/vllm/pull/77472))
 - **[Rust Frontend]** Parse and print floats in chat templates as Python does (@BugenZhao, #77466). ([#77466](https://github.com/vllm-project/vllm/pull/77466))
 - **[Rust Frontend]** Report decoded tokens in generate prompt logprobs (@BugenZhao, #77464). ([#77464](https://github.com/vllm-project/vllm/pull/77464))
 - **[XPU]** Enable SiTU activation in XPU fused MoE (@ZhouXiaoya25, #77433). ([#77433](https://github.com/vllm-project/vllm/pull/77433))
 - **[EPLB]** Enable EPLB for HY4 (@hlin99, #77419). ([#77419](https://github.com/vllm-project/vllm/pull/77419))
-- **[Recipe]** Add HY4.1 Flash (@jeejeelee, #77372). ([#77372](https://github.com/vllm-project/vllm/pull/77372))
-- **[XPU]** Expand Intel CI test coverage across multiple test suites (@zxd1997066, #77347). ([#77347](https://github.com/vllm-project/vllm/pull/77347))
-- **[Refactor]** Reuse the renderer's multi-modal processor (@Godmook, #77286). ([#77286](https://github.com/vllm-project/vllm/pull/77286))
+- **[Bugfix]** Keep the rows of a partial first block until they are emitted (@aoshen02, #78596). ([#78596](https://github.com/vllm-project/vllm/pull/78596))
+- **[Bugfix]** Avoid unbounded padding and scan in KV checksum chunking (@arpera, #78564). ([#78564](https://github.com/vllm-project/vllm/pull/78564))
+- **[Bugfix]** Stop leaking the CPU encoder cache region with Ray (@sssqqeer, #78499). ([#78499](https://github.com/vllm-project/vllm/pull/78499))
 - **[Bugfix]** Keep newlines inside the MiniCPM-V 4.7 canvas until the Transformers pin moves (@stefankoncarevic, #78475). ([#78475](https://github.com/vllm-project/vllm/pull/78475))
 - **[Bugfix]** Restore termination stack dumps when watchdog timeout detection is disabled (@fingermelody, #78353). ([#78353](https://github.com/vllm-project/vllm/pull/78353))
 - **[Bugfix]** Fix Dots3 NOTE crash on every forward pass (@LucasWilkinson, #78311). ([#78311](https://github.com/vllm-project/vllm/pull/78311))
 - **[Bugfix]** Keep the renderer open while EngineCore drains (@robertgshaw2-redhat, #78276). ([#78276](https://github.com/vllm-project/vllm/pull/78276))
 - **[Bugfix]** Isolate batch-invariant aux hidden export test (@njhill, #78146). ([#78146](https://github.com/vllm-project/vllm/pull/78146))
 - **[Bugfix]** Only record loaded_params when EP rank writes expert shard (@aoshen02, #78001). ([#78001](https://github.com/vllm-project/vllm/pull/78001))
+- **[Bugfix]** Reject sync_load_budget_bytes for FSOffloadingSpec (@subhashpolisetti, #77973). ([#77973](https://github.com/vllm-project/vllm/pull/77973))
 - **[Bugfix]** Fix outbound Mooncake pushes on ec_both instances (@NageNalock, #77913). ([#77913](https://github.com/vllm-project/vllm/pull/77913))
 - **[Bugfix]** Apply back-pressure when filesystem stores keep failing (@yctimlin, #77886). ([#77886](https://github.com/vllm-project/vllm/pull/77886))
 - **[Bugfix]** Drain remaining FS completions on failed wait and shutdown (@theBestCastle97, #77820). ([#77820](https://github.com/vllm-project/vllm/pull/77820))
 - **[Bugfix]** Clean up EncoderCudaGraphManager on capture failure and add recapture tests (@jiangkuaixue123, #77710). ([#77710](https://github.com/vllm-project/vllm/pull/77710))
 - **[Bugfix]** Retry Mooncake -703 (REPLICA_IS_NOT_READY) in get_batch_into_mr (@aoshen02, #77691). ([#77691](https://github.com/vllm-project/vllm/pull/77691))
+- **[Bugfix]** Name stored files by the pipeline layer split (@lucamotz, #77660). ([#77660](https://github.com/vllm-project/vllm/pull/77660))
 - **[Bugfix]** Skip items that bypass the encoder on the producer (@yuk7392, #77611). ([#77611](https://github.com/vllm-project/vllm/pull/77611))
 - **[Bugfix]** Clone shared-storage encoder outputs before caching (@Woolgathererer, #77549). ([#77549](https://github.com/vllm-project/vllm/pull/77549))
 - **[Bugfix]** Respect host pinning support in auxiliary output copies (@wangx700, #77535). ([#77535](https://github.com/vllm-project/vllm/pull/77535))
 - **[Bugfix]** Pin Muse-Glimmer PPL reference per platform (@stefankoncarevic, #77528). ([#77528](https://github.com/vllm-project/vllm/pull/77528))
 - **[Bugfix]** Write republished GPU encoder outputs through to the filesystem (@grYe99, #77488). ([#77488](https://github.com/vllm-project/vllm/pull/77488))
 - **[Bugfix]** Align Python /finish_weight_update and /weight_checker null model validation with Rust (@Ronald1995, #77481). ([#77481](https://github.com/vllm-project/vllm/pull/77481))
-- **[Bugfix]** Share resolve_lm_head helper for tied, VLM, and PP-missing heads (@aoshen02, #77353). ([#77353](https://github.com/vllm-project/vllm/pull/77353))
-- **[Bugfix]** Rust bench: fail cancelled Responses streams (@dilberx, #77349). ([#77349](https://github.com/vllm-project/vllm/pull/77349))
-- **[Bugfix]** Guard sliding-window chunks against shorter prefix hits (@SergeevVladislav, #77329). ([#77329](https://github.com/vllm-project/vllm/pull/77329))
-- **[Bugfix]** Fix adaptive verification startup crash from stale graph rows (@cjackal, #77311). ([#77311](https://github.com/vllm-project/vllm/pull/77311))
-- **[Bugfix]** Keep CuTe-DSL clamped ReLU2 MoE constants in place across weight reloads (@mgoin, #77285). ([#77285](https://github.com/vllm-project/vllm/pull/77285))
 
-**Key Feature Gates / API Identifiers**: `routes/rl`, `minijinja`, `GrpcLlm`, `prompt_text`, `<decide_streaming>`
+**Key Feature Gates / API Identifiers**: `routes/rl`, `minijinja`, `GrpcLlm`, `<decide_streaming>`
