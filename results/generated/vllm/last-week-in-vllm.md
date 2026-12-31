@@ -37,13 +37,13 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 ## 4. Should I Upgrade?
 **Verdict**: UPGRADE WITH CONFIG CHECK — High-ROI throughput/stability gains, but review breaking flag/API removals first
 - **Before You Upgrade**: Fix GLM-5.4 decode topk kernel JIT build -> Action: Included in weekly merge #79115 (2026-12-30). ([#79115](https://github.com/vllm-project/vllm/pull/79115))
+- **Before You Upgrade**: Account for temporary cleanup bytes during filesystem tier eviction -> Action: Included in weekly merge #79110 (2026-12-31). ([#79110](https://github.com/vllm-project/vllm/pull/79110))
 - **Before You Upgrade**: Bound prefill top-k canonicalization to each row -> Action: Included in weekly merge #79084 (2026-12-30). ([#79084](https://github.com/vllm-project/vllm/pull/79084))
+- **Before You Upgrade**: Report actual bytes written by direct FS offloading -> Action: Included in weekly merge #79065 (2026-12-30). ([#79065](https://github.com/vllm-project/vllm/pull/79065))
 - **Before You Upgrade**: Reject invalidated primary chunks in batched tier lookups -> Action: Included in weekly merge #78980 (2026-12-30). ([#78980](https://github.com/vllm-project/vllm/pull/78980))
+- **Before You Upgrade**: Drop stale num_cpu_blocks assertion from test_engine_core_tp -> Action: Included in weekly merge #78961 (2026-12-31). ([#78961](https://github.com/vllm-project/vllm/pull/78961))
+- **Before You Upgrade**: Fix profiling requests and stop the same workers -> Action: Included in weekly merge #78955 (2026-12-31). ([#78955](https://github.com/vllm-project/vllm/pull/78955))
 - **Before You Upgrade**: Drop the P2P keep-alive on consumer-only instances -> Action: Included in weekly merge #78790 (2026-12-30). ([#78790](https://github.com/vllm-project/vllm/pull/78790))
-- **Before You Upgrade**: Retain full compressor ring tail under KV transfer with PCP -> Action: Included in weekly merge #78697 (2026-12-29). ([#78697](https://github.com/vllm-project/vllm/pull/78697))
-- **Before You Upgrade**: Measure direct FS transfer time at I/O completion -> Action: Included in weekly merge #78678 (2026-12-30). ([#78678](https://github.com/vllm-project/vllm/pull/78678))
-- **Before You Upgrade**: Resolve image processor config under ModelScope -> Action: Included in weekly merge #78607 (2026-12-30). ([#78607](https://github.com/vllm-project/vllm/pull/78607))
-- **Before You Upgrade**: Honor per-request output lengths in HF throughput -> Action: Included in weekly merge #78602 (2026-12-30). ([#78602](https://github.com/vllm-project/vllm/pull/78602))
 - **Security**: Reject empty multimodal identifiers before scale-out generation (@jperezdealgaba, #78702). ([#78702](https://github.com/vllm-project/vllm/pull/78702))
 
 ## 5. Technical Deep Dive (What's the Big Deal Under the Hood?)
@@ -54,25 +54,26 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - **Technical change**: Protect resident prefixes across concurrent promotions (@guan404ming, #78809).
 - **Technical change**: Let a cpu.retain lease cover chunks that are stored later (@sohom-cs, #78550).
 - **Operational impact**: Expands effective KV capacity by 25–55% per GPU, serving more concurrent users per rack without adding hardware
-### 2. KV Connector Enhancements ([#78584](https://github.com/vllm-project/vllm/pull/78584), [#78659](https://github.com/vllm-project/vllm/pull/78659), [#78188](https://github.com/vllm-project/vllm/pull/78188))
+### 2. KV Connector Enhancements ([#78584](https://github.com/vllm-project/vllm/pull/78584), [#78892](https://github.com/vllm-project/vllm/pull/78892), [#78659](https://github.com/vllm-project/vllm/pull/78659), [#78188](https://github.com/vllm-project/vllm/pull/78188))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating kv connector enhancements relied on older execution paths or manual tuning on Standard cluster nodes and runtime components.
 - **Technical change**: Add opt-in canonical_kv for only_restores_canonical_kv (@aoshen02, #78584).
+- **Technical change**: Use KVCacheMemory for registration for MooncakeStore (@AkazaSatsuki, #78892).
 - **Technical change**: Move per-operation logs to DEBUG (@UNIDY2002, #78659).
 - **Technical change**: Store a prefix hit only where the pool lost it (@whx-sjtu, #78188).
 - **Operational impact**: Operational reliability and lower maintenance toil
-### 3. Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU) ([#78739](https://github.com/vllm-project/vllm/pull/78739), [#78586](https://github.com/vllm-project/vllm/pull/78586), [#78201](https://github.com/vllm-project/vllm/pull/78201), [#78136](https://github.com/vllm-project/vllm/pull/78136))
+### 3. Multi-Vendor Accelerator Scaling (AMD ROCm 10 / MI355X, TPU & XPU) ([#78739](https://github.com/vllm-project/vllm/pull/78739), [#78586](https://github.com/vllm-project/vllm/pull/78586), [#78201](https://github.com/vllm-project/vllm/pull/78201), [#78774](https://github.com/vllm-project/vllm/pull/78774))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating multi-vendor accelerator scaling relied on older execution paths or manual tuning on AMD Instinct MI300X/MI350/MI355X (ROCm 10.0), Intel XPU, and Google Cloud TPU.
 - **Technical change**: Run the EC filesystem tiering tests on ROCm and mirror EC Filesystem Tiering (@stefankoncarevic, #78739).
 - **Technical change**: Re-shuffle AITER MegaMoE weights in place and follow live EPLB placement on reload (@aoshen02, #78586).
 - **Technical change**: Engram HIP VMM host table: find the GPU's NUMA node from its PCI address (@whx-sjtu, #78201).
-- **Technical change**: Read the GDN output gate in place in fla_rms_norm_gated (GB300) (@arpera, #78136).
+- **Technical change**: Retain only the selected layers' outputs in the Molmo2/Molmo3 vision tower (@Woolgathererer, #78774).
 - **Operational impact**: Enables hardware price-performance arbitrage across AMD and NVIDIA GPU clouds without changing serving code
-### 4. Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3) ([#78614](https://github.com/vllm-project/vllm/pull/78614), [#78451](https://github.com/vllm-project/vllm/pull/78451), [#78111](https://github.com/vllm-project/vllm/pull/78111), [#79115](https://github.com/vllm-project/vllm/pull/79115))
+### 4. Frontier MoE & Sparse-MLA Speedups (DeepSeek-V4, GLM-5.3, Kimi-K3, MiniMax-M3) ([#78614](https://github.com/vllm-project/vllm/pull/78614), [#78451](https://github.com/vllm-project/vllm/pull/78451), [#79115](https://github.com/vllm-project/vllm/pull/79115), [#78697](https://github.com/vllm-project/vllm/pull/78697))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating frontier moe & sparse-mla speedups relied on older execution paths or manual tuning on NVIDIA Blackwell (GB200/GB300/B200), Hopper (H100/H200), and multi-node Expert Parallel (EP) clusters.
 - **Technical change**: Fix test collection failures caused by AMD-specific Kimi K3 imports (@zxd1997066, #78614).
 - **Technical change**: Capture exact encoder token budgets for Kimi-VL, Kimi-K2.5 and Kimi-K3 (@Andrushika, #78451).
-- **Technical change**: Kimi-K3.1-Pro: move the GB300 AgentX presets to the bb060487 image (@mispa-ms, #78111).
 - **Technical change**: Fix GLM-5.4 decode topk kernel JIT build (@xyang16, #79115).
+- **Technical change**: Retain full compressor ring tail under KV transfer with PCP (@Ankit847234, #78697).
 - **Operational impact**: Delivers 1.24x–1.95x higher throughput and faster long-prompt TTFT, directly slashing cost-per-million tokens
 ### 5. Model Runner V2 (MRV2) Consolidation & Breakable CUDA Graphs ([#79062](https://github.com/vllm-project/vllm/pull/79062))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating model runner v2 relied on older execution paths or manual tuning on All CUDA and ROCm GPU fleets running vLLM's V2 execution engine.
@@ -87,14 +88,14 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - **Operational impact**: Eliminates full-cluster restarts when a single GPU rank dies and cuts autoscaling cold-start time via CRIU restore
 
 ### Weekly / Patch Merge Pulse
+- `2026-12-31` [Frontend] Remove deprecated entrypoint modules. ([#79202](https://github.com/vllm-project/vllm/pull/79202)) by @noooop
 - `2026-12-30` [Bugfix] Fix GLM-5.4 decode topk kernel JIT build ([#79115](https://github.com/vllm-project/vllm/pull/79115)) by @xyang16
+- `2026-12-31` [Bugfix][EC] Account for temporary cleanup bytes during filesystem tier eviction ([#79110](https://github.com/vllm-project/vllm/pull/79110)) by @shangrilar
 - `2026-12-30` [Bugfix] Bound prefill top-k canonicalization to each row ([#79084](https://github.com/vllm-project/vllm/pull/79084)) by @JaredforReal
+- `2026-12-30` [Bugfix][KV Offload] Report actual bytes written by direct FS offloading ([#79065](https://github.com/vllm-project/vllm/pull/79065)) by @nautaa
 - `2026-12-30` [Attention][FlashInfer] Allow full CUDA graphs for non-causal NVFP4 drafts on SM10x ([#79062](https://github.com/vllm-project/vllm/pull/79062)) by @danielafrimi
 - `2026-12-30` [XPU] Install DeepKLOX v0.1.0 wheel in Dockerfile.xpu ([#79022](https://github.com/vllm-project/vllm/pull/79022)) by @xinyu-intel
 - `2026-12-30` [Bugfix][KV Offload] Reject invalidated primary chunks in batched tier lookups ([#78980](https://github.com/vllm-project/vllm/pull/78980)) by @kaitzu868
-- `2026-12-30` [Metrics] Allow passing a Prometheus registry to `get_metrics_snapshot` ([#78956](https://github.com/vllm-project/vllm/pull/78956)) by @ShuoleiWang
-- `2026-12-30` [EC][Mooncake] Honor terminal cancellation of expired reservations ([#78945](https://github.com/vllm-project/vllm/pull/78945)) by @sssqqeer
-- `2026-12-30` [Perf][KV Offload] Reduce CPU overhead when building offload store events ([#78902](https://github.com/vllm-project/vllm/pull/78902)) by @joshua-ne
 
 ## 6. Where's the Proof?
 - **Bugfix** ([#79115](https://github.com/vllm-project/vllm/pull/79115)): Fix GLM-5.4 decode topk kernel JIT build.
@@ -123,9 +124,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - **[MM]** Capture exact encoder token budgets for Kimi-VL, Kimi-K2.5 and Kimi-K3 (@Andrushika, #78451). ([#78451](https://github.com/vllm-project/vllm/pull/78451))
 - **[CI]** Skip test_unused_parallel_group_fails on ROCm, no non-MLA attention backend supports DCP (@stefankoncarevic, #78443). ([#78443](https://github.com/vllm-project/vllm/pull/78443))
 - **[ROCm]** Engram HIP VMM host table: find the GPU's NUMA node from its PCI address (@whx-sjtu, #78201). ([#78201](https://github.com/vllm-project/vllm/pull/78201))
-- **[Perf]** Read the GDN output gate in place in fla_rms_norm_gated (GB300) (@arpera, #78136). ([#78136](https://github.com/vllm-project/vllm/pull/78136))
-- **[Mamba]** Persistent grid for prefix materialization (tuned on GB300) (@arpera, #78135). ([#78135](https://github.com/vllm-project/vllm/pull/78135))
-- **[Recipe]** Kimi-K3.1-Pro: move the GB300 AgentX presets to the bb060487 image (@mispa-ms, #78111). ([#78111](https://github.com/vllm-project/vllm/pull/78111))
+- **[KV Connector]** Use KVCacheMemory for registration for MooncakeStore (@AkazaSatsuki, #78892). ([#78892](https://github.com/vllm-project/vllm/pull/78892))
 - **[KV Offload]** Retain committed load plans only while pending (@guan404ming, #78817). ([#78817](https://github.com/vllm-project/vllm/pull/78817))
 - **[KV Offload]** Protect resident prefixes across concurrent promotions (@guan404ming, #78809). ([#78809](https://github.com/vllm-project/vllm/pull/78809))
 - **[Model]** Retain only the selected layers' outputs in the Molmo2/Molmo3 vision tower (@Woolgathererer, #78774). ([#78774](https://github.com/vllm-project/vllm/pull/78774))
@@ -134,6 +133,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - **[KV Offload]** Stream ready fetch chunks while pending chunks land (@baichui2, #78529). ([#78529](https://github.com/vllm-project/vllm/pull/78529))
 - **[KV Connector]** Store a prefix hit only where the pool lost it (@whx-sjtu, #78188). ([#78188](https://github.com/vllm-project/vllm/pull/78188))
 - **[Perf]** Increase Mooncake Read MR target slab from 96 MiB to 256 MiB (@aoshen02, #78890). ([#78890](https://github.com/vllm-project/vllm/pull/78890))
+- **[Frontend]** Remove deprecated entrypoint modules. (@noooop, #79202). ([#79202](https://github.com/vllm-project/vllm/pull/79202))
 - **[Bugfix]** Fix GLM-5.4 decode topk kernel JIT build (@xyang16, #79115). ([#79115](https://github.com/vllm-project/vllm/pull/79115))
 - **[Bugfix]** Retain full compressor ring tail under KV transfer with PCP (@Ankit847234, #78697). ([#78697](https://github.com/vllm-project/vllm/pull/78697))
 - **[Bugfix]** Run MXFP4 experts as stored in FlashInfer CuTeDSL MegaMoE and support SiTU (@jeejeelee, #78472). ([#78472](https://github.com/vllm-project/vllm/pull/78472))
@@ -144,6 +144,9 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - **[Metrics]** Allow passing a Prometheus registry to `get_metrics_snapshot` (@ShuoleiWang, #78956). ([#78956](https://github.com/vllm-project/vllm/pull/78956))
 - **[Bugfix]** Remove block_size hardcode in test and scale prompt in aux hidden export test (@hlin99, #78334). ([#78334](https://github.com/vllm-project/vllm/pull/78334))
 - **[XPU]** Install DeepKLOX v0.1.0 wheel in Dockerfile.xpu (@xinyu-intel, #79022). ([#79022](https://github.com/vllm-project/vllm/pull/79022))
+- **[Core]** Unify VMM driver dispatch via Platform.get_vmm_driver_cls to support OOT plugins (@Angazenn, #78970). ([#78970](https://github.com/vllm-project/vllm/pull/78970))
+- **[EC]** Reclaim receive slots and track shared pushes on ec_both (@sssqqeer, #78966). ([#78966](https://github.com/vllm-project/vllm/pull/78966))
+- **[CI]** Drop stale num_cpu_blocks assertion from test_engine_core_tp (@chaojun-zhang, #78961). ([#78961](https://github.com/vllm-project/vllm/pull/78961))
 - **[EC]** Honor terminal cancellation of expired reservations (@sssqqeer, #78945). ([#78945](https://github.com/vllm-project/vllm/pull/78945))
 - **[Perf]** Reduce CPU overhead when building offload store events (@joshua-ne, #78902). ([#78902](https://github.com/vllm-project/vllm/pull/78902))
 - **[CI]** Fix flaky Mooncake late-abandon test (@gty111, #78900). ([#78900](https://github.com/vllm-project/vllm/pull/78900))
@@ -187,11 +190,11 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - **[Recipe]** Add a deployment recipe for PaddleOCR-VL-1.8 (@DuYves886, #78189). ([#78189](https://github.com/vllm-project/vllm/pull/78189))
 - **[Perf]** Parallelize large write serialization and fix MR slot ownership (@aoshen02, #78176). ([#78176](https://github.com/vllm-project/vllm/pull/78176))
 - **[Perf]** Pack Read MR by exact replica sizes (@aoshen02, #78175). ([#78175](https://github.com/vllm-project/vllm/pull/78175))
-- **[Rust Frontend]** Tokenize Phi-3.5-V text around images like HF (@chenzl25, #78086). ([#78086](https://github.com/vllm-project/vllm/pull/78086))
-- **[Rust Frontend]** Keep Inkling 2's transparent pixels off white (@chenzl25, #78085). ([#78085](https://github.com/vllm-project/vllm/pull/78085))
-- **[Platform]** Expose sleep-mode allocator lookup on Platform (@floatlibai, #78082). ([#78082](https://github.com/vllm-project/vllm/pull/78082))
+- **[Bugfix]** Account for temporary cleanup bytes during filesystem tier eviction (@shangrilar, #79110). ([#79110](https://github.com/vllm-project/vllm/pull/79110))
 - **[Bugfix]** Bound prefill top-k canonicalization to each row (@JaredforReal, #79084). ([#79084](https://github.com/vllm-project/vllm/pull/79084))
+- **[Bugfix]** Report actual bytes written by direct FS offloading (@nautaa, #79065). ([#79065](https://github.com/vllm-project/vllm/pull/79065))
 - **[Bugfix]** Reject invalidated primary chunks in batched tier lookups (@kaitzu868, #78980). ([#78980](https://github.com/vllm-project/vllm/pull/78980))
+- **[Bugfix]** Fix profiling requests and stop the same workers (@calvin0327, #78955). ([#78955](https://github.com/vllm-project/vllm/pull/78955))
 - **[Bugfix]** Measure direct FS transfer time at I/O completion (@waizuichougou, #78678). ([#78678](https://github.com/vllm-project/vllm/pull/78678))
 - **[Bugfix]** Resolve image processor config under ModelScope (@freyfwt, #78607). ([#78607](https://github.com/vllm-project/vllm/pull/78607))
 - **[Bugfix]** Keep the rows of a partial first block until they are emitted (@aoshen02, #78596). ([#78596](https://github.com/vllm-project/vllm/pull/78596))
@@ -211,7 +214,5 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - **[Bugfix]** Clamp negative start index in _sliding_window_keys (@shangrilar, #78286). ([#78286](https://github.com/vllm-project/vllm/pull/78286))
 - **[Bugfix]** Keep the renderer open while EngineCore drains (@robertgshaw2-redhat, #78276). ([#78276](https://github.com/vllm-project/vllm/pull/78276))
 - **[Bugfix]** Release the last async lookup batch before the worker waits (@jaymedcx, #78183). ([#78183](https://github.com/vllm-project/vllm/pull/78183))
-- **[Bugfix]** Isolate batch-invariant aux hidden export test (@njhill, #78146). ([#78146](https://github.com/vllm-project/vllm/pull/78146))
-- **[Bugfix]** Wait for in-flight transfers at shutdown (@Andrushika, #78109). ([#78109](https://github.com/vllm-project/vllm/pull/78109))
 
 **Key Feature Gates / API Identifiers**: `get_metrics_snapshot`
