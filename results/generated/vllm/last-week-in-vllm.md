@@ -83,6 +83,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - **Operational impact**: Operational reliability and lower maintenance toil
 
 ### Weekly / Patch Merge Pulse
+- `2027-01-01` [Test][DSv4.1] Allow host reads in StepRecorder._record under VLLM_GPU_SYNC_CHECK ([#79471](https://github.com/vllm-project/vllm/pull/79471)) by @hlin99
 - `2026-12-31` [Bugfix][MoE] Keep current_stream() in step around the shared-expert aux stream ([#79359](https://github.com/vllm-project/vllm/pull/79359)) by @stefankoncarevic
 - `2026-12-31` [XPU][CI] Schedule V1 Executor + Worker job on 24 GiB+ (B60/B70) GPUs ([#79334](https://github.com/vllm-project/vllm/pull/79334)) by @zhenwei-intel
 - `2026-12-31` [KV Offload] Record transfer metrics directly in OffloadingStats ([#79317](https://github.com/vllm-project/vllm/pull/79317)) by @HerronWonder
@@ -90,19 +91,18 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - `2026-12-31` Add xyang16 to CODEOWNERS ([#79244](https://github.com/vllm-project/vllm/pull/79244)) by @xyang16
 - `2026-12-31` [Refactor][KV Offload] Remove canonical_mapping import from FileMapper ([#79235](https://github.com/vllm-project/vllm/pull/79235)) by @6Riemann9
 - `2026-12-31` [Bugfix][KV Offload] Drop retention lease when refresh prunes all keys ([#79217](https://github.com/vllm-project/vllm/pull/79217)) by @kaitzu868
-- `2026-12-31` [Frontend] Remove deprecated entrypoint modules. ([#79202](https://github.com/vllm-project/vllm/pull/79202)) by @noooop
 
 ## 6. Where's the Proof?
 - **Perf** ([#79186](https://github.com/vllm-project/vllm/pull/79186)): Set FlashInfer all-reduce limits for Rubin.
 - **Bugfix** ([#79115](https://github.com/vllm-project/vllm/pull/79115)): Fix GLM-5.4 decode topk kernel JIT build.
+- **Perf** ([#79021](https://github.com/vllm-project/vllm/pull/79021)): Skip store trigger evaluation until the next chunk boundary.
 - **HY4 Flash** ([#78947](https://github.com/vllm-project/vllm/pull/78947)): Enable iHC sequence parallelism for HY4 / HY4.1 Flash.
+- **Perf** ([#78940](https://github.com/vllm-project/vllm/pull/78940)): Send one BlockStored for chunks that follow each other.
 - **Perf** ([#78902](https://github.com/vllm-project/vllm/pull/78902)): Reduce CPU overhead when building offload store events.
 - **Perf** ([#78897](https://github.com/vllm-project/vllm/pull/78897)): Skip dummy text tokenization for PaddleOCR-VL.
 - **Perf** ([#78890](https://github.com/vllm-project/vllm/pull/78890)): Increase Mooncake Read MR target slab from 96 MiB to 256 MiB.
 - **Perf** ([#78816](https://github.com/vllm-project/vllm/pull/78816)): Build direct FS file ops without per-element numpy reads.
 - **Perf** ([#78695](https://github.com/vllm-project/vllm/pull/78695)): Batch LFM3 audio encoding for stacked input features.
-- **Perf** ([#78632](https://github.com/vllm-project/vllm/pull/78632)): TP8 specialized decode.
-- **Perf** ([#78579](https://github.com/vllm-project/vllm/pull/78579)): Skip num_tokens_post_padded tensor with naive block assignment.
 - **Attention** ([#79062](https://github.com/vllm-project/vllm/pull/79062)): Allow full CUDA graphs for non-causal NVFP4 drafts on SM10x (@danielafrimi, #79062).
 - **ROCm** ([#78458](https://github.com/vllm-project/vllm/pull/78458)): Lower the extensible KV cache margin floor to 1 GiB revert (#73673) (@bogdan-petkovic, #78458).
 - **XPU** ([#79334](https://github.com/vllm-project/vllm/pull/79334)): Schedule V1 Executor + Worker job on 24 GiB+ (B60/B70) GPUs (@zhenwei-intel, #79334).
@@ -133,7 +133,6 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - **[KV Connector]** Move per-operation logs to DEBUG (@UNIDY2002, #78659). ([#78659](https://github.com/vllm-project/vllm/pull/78659))
 - **[KV Offload]** Let a cpu.retain lease cover chunks that are stored later (@sohom-cs, #78550). ([#78550](https://github.com/vllm-project/vllm/pull/78550))
 - **[KV Offload]** Stream ready fetch chunks while pending chunks land (@baichui2, #78529). ([#78529](https://github.com/vllm-project/vllm/pull/78529))
-- **[Model Loader]** Support in-place weight reload for model_share (@fuhefei, #78411). ([#78411](https://github.com/vllm-project/vllm/pull/78411))
 - **[XPU]** Schedule V1 Executor + Worker job on 24 GiB+ (B60/B70) GPUs (@zhenwei-intel, #79334). ([#79334](https://github.com/vllm-project/vllm/pull/79334))
 - **[Perf]** Increase Mooncake Read MR target slab from 96 MiB to 256 MiB (@aoshen02, #78890). ([#78890](https://github.com/vllm-project/vllm/pull/78890))
 - **[Refactor]** Remove canonical_mapping import from FileMapper (@6Riemann9, #79235). ([#79235](https://github.com/vllm-project/vllm/pull/79235))
@@ -145,16 +144,19 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - **[Bugfix]** Honor per-request output lengths in HF throughput (@bysdyc, #78602). ([#78602](https://github.com/vllm-project/vllm/pull/78602))
 - **[Metrics]** Allow passing a Prometheus registry to `get_metrics_snapshot` (@ShuoleiWang, #78956). ([#78956](https://github.com/vllm-project/vllm/pull/78956))
 - **[Bugfix]** Remove is_landing and claim demanded keys directly in _claim_fetch (@yourskenny, #79155). ([#79155](https://github.com/vllm-project/vllm/pull/79155))
+- **[Test]** Allow host reads in StepRecorder._record under VLLM_GPU_SYNC_CHECK (@hlin99, #79471). ([#79471](https://github.com/vllm-project/vllm/pull/79471))
 - **[Refactor]** Simplify CPU offloading hot paths from #77818 (@6Riemann9, #79286). ([#79286](https://github.com/vllm-project/vllm/pull/79286))
 - **[XPU]** Move test_llava_onevision2_5 to B70 multimodal job (@zhenwei-intel, #79200). ([#79200](https://github.com/vllm-project/vllm/pull/79200))
 - **[Perf]** Set FlashInfer all-reduce limits for Rubin (@sungsooha, #79186). ([#79186](https://github.com/vllm-project/vllm/pull/79186))
 - **[Misc]** Align EVS license notice with Apache-2.0 (@PeganovAnton, #79130). ([#79130](https://github.com/vllm-project/vllm/pull/79130))
 - **[XPU]** Install DeepKLOX v0.1.0 wheel in Dockerfile.xpu (@xinyu-intel, #79022). ([#79022](https://github.com/vllm-project/vllm/pull/79022))
+- **[Perf]** Skip store trigger evaluation until the next chunk boundary (@xiandan-erizo, #79021). ([#79021](https://github.com/vllm-project/vllm/pull/79021))
 - **[Core]** Unify VMM driver dispatch via Platform.get_vmm_driver_cls to support OOT plugins (@Angazenn, #78970). ([#78970](https://github.com/vllm-project/vllm/pull/78970))
 - **[EC]** Reclaim receive slots and track shared pushes on ec_both (@sssqqeer, #78966). ([#78966](https://github.com/vllm-project/vllm/pull/78966))
 - **[CI]** Drop stale num_cpu_blocks assertion from test_engine_core_tp (@chaojun-zhang, #78961). ([#78961](https://github.com/vllm-project/vllm/pull/78961))
 - **[HY4 Flash]** Enable iHC sequence parallelism for HY4 / HY4.1 Flash (@SmartVisionLLM, #78947). ([#78947](https://github.com/vllm-project/vllm/pull/78947))
 - **[EC]** Honor terminal cancellation of expired reservations (@sssqqeer, #78945). ([#78945](https://github.com/vllm-project/vllm/pull/78945))
+- **[Perf]** Send one BlockStored for chunks that follow each other (@sohom-cs, #78940). ([#78940](https://github.com/vllm-project/vllm/pull/78940))
 - **[Perf]** Reduce CPU overhead when building offload store events (@joshua-ne, #78902). ([#78902](https://github.com/vllm-project/vllm/pull/78902))
 - **[CI]** Fix flaky Mooncake late-abandon test (@gty111, #78900). ([#78900](https://github.com/vllm-project/vllm/pull/78900))
 - **[Perf]** Skip dummy text tokenization for PaddleOCR-VL (@DuYves886, #78897). ([#78897](https://github.com/vllm-project/vllm/pull/78897))
@@ -207,7 +209,5 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on Extensible KV Cache, 
 - **[Bugfix]** Reject --convert without --runner pooling (@fingermelody, #78487). ([#78487](https://github.com/vllm-project/vllm/pull/78487))
 - **[Bugfix]** Keep newlines inside the MiniCPM-V 4.7 canvas until the Transformers pin moves (@stefankoncarevic, #78475). ([#78475](https://github.com/vllm-project/vllm/pull/78475))
 - **[Bugfix]** Fix short Nsight traces and vectorize kernel time attribution (@yingnazhang880-cloud, #78436). ([#78436](https://github.com/vllm-project/vllm/pull/78436))
-- **[Bugfix]** Resolve group_size=-1 to partition input size in XPU int4 linear kernels (@zufangzhu, #78416). ([#78416](https://github.com/vllm-project/vllm/pull/78416))
-- **[Bugfix]** Recheck stop event under manager lock in _tier_poll_loop() (@jiuyueQ, #78409). ([#78409](https://github.com/vllm-project/vllm/pull/78409))
 
 **Key Feature Gates / API Identifiers**: `get_metrics_snapshot`
