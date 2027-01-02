@@ -24,7 +24,7 @@ We evaluated six progressive release-translation architectures (`v0_naive_baseli
 | `v0_naive_baseline` | 47.9% | 16.7% | 100.0% | 33.3% | 0.0% | 98.2% | 16.1% | **44.6%** |
 | `v1_five_part_template` | 53.3% | 68.7% | 100.0% | 52.4% | 72.2% | 97.6% | 16.1% | **65.2%** |
 | `v2_salience_and_risk_ranker` | 64.4% | 78.9% | 100.0% | 70.6% | 80.2% | 97.4% | 15.6% | **73.0%** |
-| `v3_clustered_synthesis` | 83.6% | 87.5% | 100.0% | 95.2% | 91.8% | 95.0% | 12.8% | **83.0%** |
+| `v3_clustered_synthesis` | 83.6% | 87.5% | 100.0% | 95.2% | 91.4% | 95.0% | 12.8% | **83.0%** |
 | `v4_adoption_engine` | 95.1% | 100.0% | 100.0% | 100.0% | 96.7% | 94.7% | 0.0% | **88.0%** |
 | `v5_progressive_clarity_engine` | 93.8% | 100.0% | 100.0% | 100.0% | 96.7% | 94.9% | 99.0% | **97.7%** |
 

@@ -66,9 +66,10 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on KV Connector Enhancem
 - **Technical change**: Support hybrid range loads in OffloadingConnector (@Mengmj, #78827).
 - **Technical change**: Retain committed load plans only while pending (@guan404ming, #78817).
 - **Operational impact**: Expands effective KV capacity by 25–55% per GPU, serving more concurrent users per rack without adding hardware
-### 4. Model Runner V2 (MRV2) Consolidation & Breakable CUDA Graphs ([#79062](https://github.com/vllm-project/vllm/pull/79062))
+### 4. Model Runner V2 (MRV2) Consolidation & Breakable CUDA Graphs ([#79062](https://github.com/vllm-project/vllm/pull/79062), [#79623](https://github.com/vllm-project/vllm/pull/79623))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating model runner v2 relied on older execution paths or manual tuning on All CUDA and ROCm GPU fleets running vLLM's V2 execution engine.
 - **Technical change**: Allow full CUDA graphs for non-causal NVFP4 drafts on SM10x (@danielafrimi, #79062).
+- **Technical change**: Reduce Inkling 2 attention overhead in piecewise CUDA graphs (@WoosukKwon, #79623).
 - **Operational impact**: Cuts CPU dispatch overhead and lowers inter-token latency (ITL) by 3–15% while simplifying engine maintenance
 ### 5. Feature Enhancements ([#79058](https://github.com/vllm-project/vllm/pull/79058))
 - **Previously**: Prior to Last Week in VLLM (Week Ending 2026-11-19), teams operating feature enhancements relied on older execution paths or manual tuning on Standard cluster nodes and runtime components.
@@ -83,6 +84,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on KV Connector Enhancem
 - **Operational impact**: Consolidates text, vision, speech, and embedding models onto a single unified vLLM serving fleet
 
 ### Weekly / Patch Merge Pulse
+- `2027-01-02` [Perf][Model] Reduce Inkling 2 attention overhead in piecewise CUDA graphs ([#79623](https://github.com/vllm-project/vllm/pull/79623)) by @WoosukKwon
 - `2027-01-01` [Test][DSv4.1] Allow host reads in StepRecorder._record under VLLM_GPU_SYNC_CHECK ([#79471](https://github.com/vllm-project/vllm/pull/79471)) by @hlin99
 - `2027-01-01` [Perf][KV Offload] Transfer commit pins directly and batch first-demand metrics in prepare_load ([#79362](https://github.com/vllm-project/vllm/pull/79362)) by @6Riemann9
 - `2027-01-01` [Refactor][KV Offload] Use public accessors across internal kv_offload boundaries ([#79361](https://github.com/vllm-project/vllm/pull/79361)) by @6Riemann9
@@ -90,9 +92,9 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on KV Connector Enhancem
 - `2026-12-31` [XPU][CI] Schedule V1 Executor + Worker job on 24 GiB+ (B60/B70) GPUs ([#79334](https://github.com/vllm-project/vllm/pull/79334)) by @zhenwei-intel
 - `2026-12-31` [KV Offload] Record transfer metrics directly in OffloadingStats ([#79317](https://github.com/vllm-project/vllm/pull/79317)) by @HerronWonder
 - `2026-12-31` [Refactor][KV Offload] Simplify CPU offloading hot paths from #77818 ([#79286](https://github.com/vllm-project/vllm/pull/79286)) by @6Riemann9
-- `2026-12-31` Add xyang16 to CODEOWNERS ([#79244](https://github.com/vllm-project/vllm/pull/79244)) by @xyang16
 
 ## 6. Where's the Proof?
+- **Perf** ([#79623](https://github.com/vllm-project/vllm/pull/79623)): Reduce Inkling 2 attention overhead in piecewise CUDA graphs.
 - **Perf** ([#79362](https://github.com/vllm-project/vllm/pull/79362)): Transfer commit pins directly and batch first-demand metrics in prepare_load.
 - **Perf** ([#79186](https://github.com/vllm-project/vllm/pull/79186)): Set FlashInfer all-reduce limits for Rubin.
 - **Bugfix** ([#79115](https://github.com/vllm-project/vllm/pull/79115)): Fix GLM-5.4 decode topk kernel JIT build.
@@ -102,7 +104,6 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on KV Connector Enhancem
 - **Perf** ([#78902](https://github.com/vllm-project/vllm/pull/78902)): Reduce CPU overhead when building offload store events.
 - **Perf** ([#78897](https://github.com/vllm-project/vllm/pull/78897)): Skip dummy text tokenization for PaddleOCR-VL.
 - **Perf** ([#78890](https://github.com/vllm-project/vllm/pull/78890)): Increase Mooncake Read MR target slab from 96 MiB to 256 MiB.
-- **Perf** ([#78816](https://github.com/vllm-project/vllm/pull/78816)): Build direct FS file ops without per-element numpy reads.
 - **Attention** ([#79062](https://github.com/vllm-project/vllm/pull/79062)): Allow full CUDA graphs for non-causal NVFP4 drafts on SM10x (@danielafrimi, #79062).
 - **XPU** ([#79334](https://github.com/vllm-project/vllm/pull/79334)): Schedule V1 Executor + Worker job on 24 GiB+ (B60/B70) GPUs (@zhenwei-intel, #79334).
 - **Metrics** ([#78983](https://github.com/vllm-project/vllm/pull/78983)): Track KV transfer request preparation latency (@zhou-yuhan, #78983).
@@ -141,6 +142,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on KV Connector Enhancem
 - **[Bugfix]** Honor per-request output lengths in HF throughput (@bysdyc, #78602). ([#78602](https://github.com/vllm-project/vllm/pull/78602))
 - **[Metrics]** Allow passing a Prometheus registry to `get_metrics_snapshot` (@ShuoleiWang, #78956). ([#78956](https://github.com/vllm-project/vllm/pull/78956))
 - **[Bugfix]** Remove is_landing and claim demanded keys directly in _claim_fetch (@yourskenny, #79155). ([#79155](https://github.com/vllm-project/vllm/pull/79155))
+- **[Perf]** Reduce Inkling 2 attention overhead in piecewise CUDA graphs (@WoosukKwon, #79623). ([#79623](https://github.com/vllm-project/vllm/pull/79623))
 - **[Test]** Allow host reads in StepRecorder._record under VLLM_GPU_SYNC_CHECK (@hlin99, #79471). ([#79471](https://github.com/vllm-project/vllm/pull/79471))
 - **[Perf]** Transfer commit pins directly and batch first-demand metrics in prepare_load (@6Riemann9, #79362). ([#79362](https://github.com/vllm-project/vllm/pull/79362))
 - **[Refactor]** Use public accessors across internal kv_offload boundaries (@6Riemann9, #79361). ([#79361](https://github.com/vllm-project/vllm/pull/79361))
@@ -149,6 +151,7 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on KV Connector Enhancem
 - **[Perf]** Set FlashInfer all-reduce limits for Rubin (@sungsooha, #79186). ([#79186](https://github.com/vllm-project/vllm/pull/79186))
 - **[Fast Start]** Structure WeightCacheKey into per-config sub-keys (@Isotr0py, #79145). ([#79145](https://github.com/vllm-project/vllm/pull/79145))
 - **[Misc]** Align EVS license notice with Apache-2.0 (@PeganovAnton, #79130). ([#79130](https://github.com/vllm-project/vllm/pull/79130))
+- **[Config]** Migrate VLLM_LOG_MODEL_INSPECTION to --log-model-inspection (@baisiqi6, #79106). ([#79106](https://github.com/vllm-project/vllm/pull/79106))
 - **[XPU]** Install DeepKLOX v0.1.0 wheel in Dockerfile.xpu (@xinyu-intel, #79022). ([#79022](https://github.com/vllm-project/vllm/pull/79022))
 - **[Perf]** Skip store trigger evaluation until the next chunk boundary (@xiandan-erizo, #79021). ([#79021](https://github.com/vllm-project/vllm/pull/79021))
 - **[Core]** Unify VMM driver dispatch via Platform.get_vmm_driver_cls to support OOT plugins (@Angazenn, #78970). ([#78970](https://github.com/vllm-project/vllm/pull/78970))
@@ -188,7 +191,6 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on KV Connector Enhancem
 - **[Rust Frontend]** Decode multiple images in parallel (@renndong, #78524). ([#78524](https://github.com/vllm-project/vllm/pull/78524))
 - **[Perf]** Skip idle write-candidate tracking and preemption scans (@Jad-yehya, #78508). ([#78508](https://github.com/vllm-project/vllm/pull/78508))
 - **[Perf]** Avoid full-sequence DeepStack temporary allocation (@Woolgathererer, #78500). ([#78500](https://github.com/vllm-project/vllm/pull/78500))
-- **[Perf]** Reuse Nemotron Shortcut prompt states after long replies and tail edits (@netanel-haber, #78488). ([#78488](https://github.com/vllm-project/vllm/pull/78488))
 - **[Bugfix]** Keep current_stream() in step around the shared-expert aux stream (@stefankoncarevic, #79359). ([#79359](https://github.com/vllm-project/vllm/pull/79359))
 - **[Bugfix]** Drop retention lease when refresh prunes all keys (@kaitzu868, #79217). ([#79217](https://github.com/vllm-project/vllm/pull/79217))
 - **[Bugfix]** Fix wrong output when a Mamba state is loaded past the hit (@Andrushika, #79134). ([#79134](https://github.com/vllm-project/vllm/pull/79134))
@@ -208,6 +210,5 @@ vLLM Last Week in VLLM (Week Ending 2026-11-19) focuses on KV Connector Enhancem
 - **[Bugfix]** Avoid unbounded padding and scan in KV checksum chunking (@arpera, #78564). ([#78564](https://github.com/vllm-project/vllm/pull/78564))
 - **[Bugfix]** Free prefill blocks when /inference/v1/generate rejects a request (@robertgshaw2-redhat, #78543). ([#78543](https://github.com/vllm-project/vllm/pull/78543))
 - **[Bugfix]** Stop leaking the CPU encoder cache region with Ray (@sssqqeer, #78499). ([#78499](https://github.com/vllm-project/vllm/pull/78499))
-- **[Bugfix]** Reject --convert without --runner pooling (@fingermelody, #78487). ([#78487](https://github.com/vllm-project/vllm/pull/78487))
 
 **Key Feature Gates / API Identifiers**: `get_metrics_snapshot`
